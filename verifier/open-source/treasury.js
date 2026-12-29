@@ -11,9 +11,9 @@
 
 export const TREASURY = Object.freeze({
   bitcoin: Object.freeze({
-    enabled: false,
+    enabled: true,
     network: "mainnet",
-    address: null,
+    address: "bc1qjwjm7ytmdp88ckvm6x3ennay62mmqs200yk8hs",
   }),
   monero: Object.freeze({
     enabled: false,

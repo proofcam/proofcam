@@ -198,7 +198,7 @@ async function main() {
       { path: "/@DemoCreatorV2", slug: "profile", readyExpr: `document.readyState === "complete" && Boolean(document.getElementById("profileHandle")?.textContent?.includes("@DemoCreatorV2"))`, primarySel: "#verifyCreatorPhotoBtn", aboveFoldMinW: 390 },
       { path: "/network", slug: "network", readyExpr: `document.readyState === "complete" && Boolean(document.querySelector("a.action-primary"))`, primarySel: "a.action-primary", aboveFoldMinW: null },
       { path: "/developers/", slug: "developers", readyExpr: `document.readyState === "complete" && Boolean(document.getElementById("heroRunLiveBtn"))`, primarySel: "#heroRunLiveBtn", aboveFoldMinW: 390 },
-      { path: "/open-source/", slug: "open-source", readyExpr: `document.readyState === "complete" && Boolean(document.getElementById("treasuryPendingBox"))`, primarySel: "#ossGithubBtn", aboveFoldMinW: 390 },
+      { path: "/open-source/", slug: "open-source", readyExpr: `document.readyState === "complete" && Boolean(document.getElementById("treasuryActivePanel")) && document.getElementById("treasuryAddressText")?.textContent?.startsWith("bc1q")`, primarySel: "#ossGithubBtn", aboveFoldMinW: 390 },
     ];
 
     const viewports = [

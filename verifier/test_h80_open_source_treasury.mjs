@@ -11,10 +11,29 @@ import {
   validateMoneroMainnetAddress,
 } from "./open-source/open-source.js";
 
-// 1. Default shipped TREASURY MUST be disabled & yield zero payment destinations!
-assert.equal(TREASURY.bitcoin.enabled, false, "Default bitcoin treasury must be disabled");
-assert.equal(TREASURY.monero.enabled, false, "Default monero treasury must be disabled");
-assert.deepEqual(resolveActiveTreasury(TREASURY), [], "Default treasury must resolve to empty array");
+// 1. Shipped TREASURY: Bitcoin mainnet enabled with valid Bech32 checksum; Monero disabled!
+assert.equal(TREASURY.bitcoin.enabled, true, "Shipped bitcoin treasury must be enabled");
+assert.equal(TREASURY.bitcoin.network, "mainnet", "Shipped bitcoin treasury must be mainnet");
+assert.equal(
+  validateBitcoinMainnetAddress(TREASURY.bitcoin.address),
+  true,
+  "Shipped bitcoin treasury address must pass BIP-173/350 checksum"
+);
+assert.equal(TREASURY.monero.enabled, false, "Monero treasury remains disabled until configured");
+const shippedActive = resolveActiveTreasury(TREASURY);
+assert.equal(shippedActive.length, 1, "Shipped treasury must resolve to 1 active currency (Bitcoin)");
+assert.equal(shippedActive[0].address, TREASURY.bitcoin.address);
+assert.equal(shippedActive[0].qrPayload, `bitcoin:${TREASURY.bitcoin.address}`);
+
+// Disabled config MUST still fail closed to empty array!
+assert.deepEqual(
+  resolveActiveTreasury({
+    bitcoin: { enabled: false, network: "mainnet", address: null },
+    monero: { enabled: false, network: "mainnet", address: null },
+  }),
+  [],
+  "Disabled treasury must resolve to empty array"
+);
 
 // 2. Bitcoin BIP-173 (Bech32 v0 P2WPKH & P2WSH 2-of-3 multisig) & BIP-350 (Bech32m v1 Taproot)
 const VALID_P2WPKH = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4";
