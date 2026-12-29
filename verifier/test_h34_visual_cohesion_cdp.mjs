@@ -373,7 +373,7 @@ async function main() {
       !initStory.controlsAllPanel ||
       initStory.preload !== "none" ||
       !initStory.paused ||
-      JSON.stringify(initStory.tabIndexes) !== JSON.stringify([0, -1, -1])
+      JSON.stringify(initStory.tabIndexes) !== JSON.stringify([0, -1, -1, -1])
     ) {
       throw new Error(`ProofCam Stories initial state mismatch: ${JSON.stringify(initStory)}`);
     }
@@ -422,7 +422,8 @@ async function main() {
       kbdCheck.afterRight.activeId !== "storyTabVerify" ||
       kbdCheck.afterRight.title !== "Check the Proofile." ||
       kbdCheck.afterHome.activeId !== "storyTabPromo" ||
-      kbdCheck.afterEnd.activeId !== "storyTabVerify"
+      kbdCheck.afterEnd.activeId !== "storyTabMakeItYours" ||
+      kbdCheck.afterEnd.title !== "Make it yours."
     ) {
       throw new Error(`ProofCam Stories keyboard tab navigation failed: ${JSON.stringify(kbdCheck)}`);
     }

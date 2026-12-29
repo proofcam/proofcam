@@ -191,7 +191,7 @@ async function main() {
         "/worker.js", "/dsp.js", "/video_verify.js", "/video_evidence_view.js", "/embedded_passport.js", "/styles/video-evidence.css",
         "/verification_policy.js", "/portable_bundle.js",
         "/favicon.ico", "/assets/brand/favicon.svg",
-        "/assets/videos/promo-brand-poster.png", "/assets/videos/offline-passport-poster.png", "/assets/videos/check-proofile-poster.png", "/assets/videos/demo-verify-poster.png",
+        "/assets/videos/promo-brand-poster.png", "/assets/videos/offline-passport-poster.png", "/assets/videos/check-proofile-poster.png", "/assets/videos/tutorial-creator-poster.png", "/assets/videos/demo-verify-poster.png",
       ].includes(new URL(r.url).pathname));
       if (apiReqs.length + staticWorkerReqs.length !== newReqs.length) {
         throw new Error(`Scenario "${sc.label}" made unexpected non-API/non-worker requests: ${JSON.stringify(newReqs)}`);

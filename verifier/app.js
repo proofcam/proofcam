@@ -2685,6 +2685,16 @@ const PROOFCAM_STORIES = Object.freeze({
     vtt: "/assets/videos/check-proofile.en.vtt?v=h77",
     transcript: "[Warm upbeat groove over golden-hour café portrait.] “Is that actually them?” “Check their Proofile.” “Their what?” “Their Proofile. See their connected accounts. Check their signed photos.” “Oh. I like that.” “Check the Proofile. ProofCam.” [Account control confirmed. Identity isn’t guaranteed. · proofcam.me]",
   }),
+  "tutorial-creator": Object.freeze({
+    title: "Make it yours.",
+    meta: "0:18 · IPHONE QUICKSTART · WITH SOUND",
+    tagline: "Choose your handle, optionally connect a social account, and sign your first photo.",
+    poster: "/assets/videos/tutorial-creator-poster.png?v=h83",
+    webm: "/assets/videos/tutorial-creator.webm?v=h83",
+    mp4: "/assets/videos/tutorial-creator.mp4?v=h83",
+    vtt: "/assets/videos/tutorial-creator.en.vtt?v=h83",
+    transcript: "[Upbeat 128 BPM D-major groove with soft keyboard ticks.] “Pick a handle. Add your name. That's your Proofile.” “Do I need socials?” “Nope. Connect X or Bluesky for a confirmed badge, or skip it. Open the camera. Take your first shot. Signed by you.” [PROOFCAM · Yours. Proven. · proofcam.me]",
+  }),
   "launch-anthem": Object.freeze({
     title: "ProofCam — Proof Moves.",
     meta: "0:30 · WITH SOUND",
