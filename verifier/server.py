@@ -59,6 +59,7 @@ STATIC_FILES = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/styles/tokens.css": ("styles/tokens.css", "text/css; charset=utf-8"),
+    "/styles/site-navigation.css": ("styles/site-navigation.css", "text/css; charset=utf-8"),
     "/styles/video-evidence.css": ("styles/video-evidence.css", "text/css; charset=utf-8"),
     "/video_evidence_view.js": ("video_evidence_view.js", "application/javascript; charset=utf-8"),
     "/app.js": ("app.js", "application/javascript; charset=utf-8"),

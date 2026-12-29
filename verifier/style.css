@@ -3074,3 +3074,28 @@ a.verified-social-badge:hover {
   .kv-grid { grid-template-columns: 1fr; gap: 3px; }
   .kv-v { text-align: left; margin-bottom: 8px; }
 }
+
+.btc-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-report-row {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.profile-report-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.profile-report-link:hover {
+  color: var(--brand);
+}

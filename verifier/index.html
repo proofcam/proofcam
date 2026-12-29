@@ -7,28 +7,56 @@
 <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
 <link rel="stylesheet" href="/style.css" />
 <link rel="stylesheet" href="/styles/video-evidence.css" />
+<link rel="stylesheet" href="/styles/site-navigation.css" />
 </head>
 <body>
-<header class="site-header">
-  <a class="brand-link" href="/">
-    <img class="brand-mark" src="/assets/brand/proofcam-mark.svg" alt="" width="36" height="36" />
-    <span>proofcam</span>
-    <span class="beta-chip">BETA</span>
-  </a>
-  <nav class="nav-links" aria-label="Primary">
-    <a class="active nav-hide-mobile" href="/">Verify</a>
-    <a class="nav-hide-mobile" href="/offline/">Offline App</a>
-    <a class="nav-hide-mobile" href="#how-it-works">How it works</a>
-    <a class="nav-hide-mobile" href="/network">Open network</a>
-    <a class="nav-cta" href="/creator">Proofile Studio ↗</a>
-  </nav>
+<!-- PROOFCAM:HEADER:START -->
+<header class="pc-site-header">
+  <div class="pc-header-inner">
+    <a class="pc-brand" href="/">
+      <img src="/assets/brand/proofcam-mark.svg" alt="" width="34" height="34" />
+      <span>proofcam</span>
+    </a>
+    <nav class="pc-desktop-nav" aria-label="Primary">
+      <a class="pc-nav-link active" href="/" aria-current="page">Verify</a>
+      <a class="pc-nav-link" href="/how-it-works/">How it works</a>
+      <a class="pc-nav-link" href="/open-source/">Open source</a>
+      <a class="pc-nav-link" href="/developers/">Developers</a>
+      <a class="pc-nav-link" href="/network">Open network</a>
+    </nav>
+    <div class="pc-header-actions">
+      <a class="pc-nav-cta" href="/creator" aria-label="Proofile Studio"><span class="pc-cta-full">Proofile Studio</span><span class="pc-cta-compact" aria-hidden="true">Studio</span></a>
+    </div>
+    <details class="pc-mobile-menu">
+      <summary aria-label="Toggle navigation menu">
+        <span class="pc-sr-only">Menu</span>
+        <svg class="pc-icon-open" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        <svg class="pc-icon-close" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </summary>
+      <div class="pc-mobile-drawer">
+        <nav class="pc-mobile-nav-list" aria-label="Mobile navigation">
+          <a class="pc-mobile-link active" href="/" aria-current="page">Verify</a>
+          <a class="pc-mobile-link" href="/how-it-works/">How it works</a>
+          <a class="pc-mobile-link" href="/open-source/">Open source</a>
+          <a class="pc-mobile-link" href="/developers/">Developers</a>
+          <a class="pc-mobile-link" href="/network">Open network</a>
+        </nav>
+        <hr class="pc-mobile-divider" />
+        <div class="pc-mobile-extras">
+          <a class="pc-mobile-extra-btn butter" href="/demo/">Try the demo</a>
+          <a class="pc-mobile-extra-btn mint" href="/offline/">Offline App</a>
+        </div>
+      </div>
+    </details>
+  </div>
 </header>
+<!-- PROOFCAM:HEADER:END -->
 
 <main class="page-shell">
   <section class="hero">
     <span class="hero-sticker">REAL PHOTOS. REAL CREDIT.</span>
     <h1>Check a photo or video.</h1>
-    <p class="hero-sub">See who signed it and whether it matches their original capture.</p>
+    <p class="hero-sub">See which ProofCam account signed it and how closely it matches the original.</p>
   </section>
 
   <section class="booth-stage" id="boothStage" data-state="input" aria-label="Photo and video verifier">
@@ -173,14 +201,14 @@
     <div class="discovery-grid">
       <article class="discovery-card butter">
         <span class="discovery-badge raspberry">INTERACTIVE DEMO</span>
-        <h2>Can you spot the edit?</h2>
-        <p>Try three versions of one photo.</p>
+        <h2>Try ProofCam yourself.</h2>
+        <p>See one photo checked three different ways.</p>
         <a class="action-primary discovery-cta" id="tryInteractiveDemoBtn" href="/demo/">Try the demo →</a>
       </article>
       <article class="discovery-card mint">
         <span class="discovery-badge paper">WORKS IN AIRPLANE MODE</span>
         <h2>No signal? No problem.</h2>
-        <p>Save the verifier for offline use.</p>
+        <p>Check files with built-in proof offline.</p>
         <a class="action-primary discovery-cta" href="/offline/">Get the offline app →</a>
       </article>
     </div>
@@ -193,23 +221,22 @@
     <div class="steps-grid">
       <article class="step-card pink">
         <span class="step-num">01</span>
-        <h3>Snap it</h3>
-        <p>A creator captures a photo or video with ProofCam, backed by Apple hardware attestation and depth sensing.</p>
+        <h3>Capture</h3>
+        <p>Take a photo or video with ProofCam on your iPhone.</p>
       </article>
       <article class="step-card butter">
         <span class="step-num">02</span>
-        <h3>Sign it</h3>
-        <p>ProofCam creates a signed cryptographic record and invisible watermark without ever storing media on our servers.</p>
+        <h3>Sign</h3>
+        <p>ProofCam signs the capture and adds an invisible watermark.</p>
       </article>
       <article class="step-card mint">
         <span class="step-num">03</span>
-        <h3>Check it</h3>
-        <p>Drop any copy here — or verify offline with a Passport — to check its connection to the signed original.</p>
+        <h3>Verify</h3>
+        <p>Anyone can check its connection to the signed original.</p>
       </article>
     </div>
     <div class="network-nudge">
-      <a class="action-secondary" href="/how-it-works/">How it works under the hood →</a>
-      <a class="action-secondary" href="/network">Explore the open network ↗</a>
+      <a class="action-secondary" href="/how-it-works/">Explore how it works →</a>
     </div>
   </section>
 
@@ -294,7 +321,10 @@
 
       <div class="btc-magic-footer">
         <span class="btc-privacy-pill">🔒 Your photos and videos are never posted to Bitcoin.</span>
-        <a class="action-primary" id="howItWorksDeepLink" href="/how-it-works/">How it works under the hood →</a>
+        <div class="btc-footer-links">
+          <a class="action-primary" id="howItWorksDeepLink" href="/network">Explore the open network →</a>
+          <a class="action-secondary" href="/how-it-works/#ch-08">How Bitcoin timestamping works →</a>
+        </div>
       </div>
 
       <details class="btc-faq-details" id="btcFaqDetails">
@@ -384,10 +414,53 @@
   </section>
 </main>
 
-<footer class="site-footer">
-  <span><strong>proofcam</strong> · Open-source zero-upload media provenance</span>
-  <span><a href="/how-it-works/">How it works</a> · <a href="/demo/">Demo</a> · <a href="/offline/">Offline App</a> · <a href="/developers/">Developers</a> · <a href="/open-source/">Open source</a> · <a href="/network">Open network</a> · <a href="/creator">Proofile Studio</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Help &amp; Support</a> · <a href="/report/">Report</a></span>
+<!-- PROOFCAM:FOOTER:START -->
+<footer class="pc-site-footer">
+  <div class="pc-footer-inner">
+    <div class="pc-footer-grid">
+      <div class="pc-footer-brand-col">
+        <a class="pc-footer-brand-link" href="/">
+          <img src="/assets/brand/proofcam-mark.svg" alt="" width="30" height="30" />
+          <span>proofcam</span>
+        </a>
+        <p class="pc-footer-tagline">Free to use. Open source. Community built.</p>
+      </div>
+      <div class="pc-footer-col">
+        <h2 class="pc-footer-heading">Verification</h2>
+        <ul class="pc-footer-list">
+          <li><a href="/">Verify</a></li>
+          <li><a href="/demo/">Try the demo</a></li>
+          <li><a href="/offline/">Offline App</a></li>
+          <li><a href="/how-it-works/">How it works</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer-col">
+        <h2 class="pc-footer-heading">Community</h2>
+        <ul class="pc-footer-list">
+          <li><a href="/open-source/">Open source</a></li>
+          <li><a href="/developers/">Developers</a></li>
+          <li><a href="/network">Open network</a></li>
+          <li><a href="/creator">Proofile Studio</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer-col pc-footer-col-legal">
+        <h2 class="pc-footer-heading">Help &amp; Legal</h2>
+        <ul class="pc-footer-list">
+          <li><a href="/support/">Help &amp; Support</a></li>
+          <li><a href="/report/">Report abuse</a></li>
+          <li><a href="/delete-account/">Delete account</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/terms/">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pc-footer-bottom">
+      <span>© ProofCam</span>
+      <a class="pc-footer-gh" href="https://github.com/proofcam/proofcam" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+    </div>
+  </div>
 </footer>
+<!-- PROOFCAM:FOOTER:END -->
 
 <div class="window-drop-overlay hidden" id="windowDropOverlay" aria-hidden="true">
   <div class="window-drop-card">

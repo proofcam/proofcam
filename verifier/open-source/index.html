@@ -8,21 +8,50 @@
 <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
 <link rel="stylesheet" href="/style.css" />
 <link rel="stylesheet" href="/open-source/open-source.css" />
+<link rel="stylesheet" href="/styles/site-navigation.css" />
 </head>
 <body>
-<header class="site-header">
-  <a class="brand-link" href="/">
-    <img class="brand-mark" src="/assets/brand/proofcam-mark.svg" alt="" width="36" height="36" />
-    <span>proofcam</span>
-  </a>
-  <nav class="nav-links" aria-label="Primary">
-    <a class="nav-hide-mobile" href="/">Verify</a>
-    <a class="nav-hide-mobile" href="/developers/">Developers</a>
-    <a class="nav-hide-mobile" href="/network">Open network</a>
-    <a class="active nav-hide-mobile" href="/open-source/">Open source</a>
-    <a class="nav-cta" href="/creator">Proofile Studio ↗</a>
-  </nav>
+<!-- PROOFCAM:HEADER:START -->
+<header class="pc-site-header">
+  <div class="pc-header-inner">
+    <a class="pc-brand" href="/">
+      <img src="/assets/brand/proofcam-mark.svg" alt="" width="34" height="34" />
+      <span>proofcam</span>
+    </a>
+    <nav class="pc-desktop-nav" aria-label="Primary">
+      <a class="pc-nav-link" href="/">Verify</a>
+      <a class="pc-nav-link" href="/how-it-works/">How it works</a>
+      <a class="pc-nav-link active" href="/open-source/" aria-current="page">Open source</a>
+      <a class="pc-nav-link" href="/developers/">Developers</a>
+      <a class="pc-nav-link" href="/network">Open network</a>
+    </nav>
+    <div class="pc-header-actions">
+      <a class="pc-nav-cta" href="/creator" aria-label="Proofile Studio"><span class="pc-cta-full">Proofile Studio</span><span class="pc-cta-compact" aria-hidden="true">Studio</span></a>
+    </div>
+    <details class="pc-mobile-menu">
+      <summary aria-label="Toggle navigation menu">
+        <span class="pc-sr-only">Menu</span>
+        <svg class="pc-icon-open" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        <svg class="pc-icon-close" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </summary>
+      <div class="pc-mobile-drawer">
+        <nav class="pc-mobile-nav-list" aria-label="Mobile navigation">
+          <a class="pc-mobile-link" href="/">Verify</a>
+          <a class="pc-mobile-link" href="/how-it-works/">How it works</a>
+          <a class="pc-mobile-link active" href="/open-source/" aria-current="page">Open source</a>
+          <a class="pc-mobile-link" href="/developers/">Developers</a>
+          <a class="pc-mobile-link" href="/network">Open network</a>
+        </nav>
+        <hr class="pc-mobile-divider" />
+        <div class="pc-mobile-extras">
+          <a class="pc-mobile-extra-btn butter" href="/demo/">Try the demo</a>
+          <a class="pc-mobile-extra-btn mint" href="/offline/">Offline App</a>
+        </div>
+      </div>
+    </details>
+  </div>
 </header>
+<!-- PROOFCAM:HEADER:END -->
 
 <main class="page-shell">
   <section class="oss-hero">
@@ -137,10 +166,53 @@
   </section>
 </main>
 
-<footer class="site-footer">
-  <span><strong>proofcam</strong> · Open-source zero-upload media provenance</span>
-  <span><a href="/">Verify</a> · <a href="/developers/">Developers</a> · <a href="/open-source/">Open source</a> · <a href="/network">Open network</a> · <a href="/creator">Proofile Studio</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Help &amp; Support</a> · <a href="/report/">Report</a></span>
+<!-- PROOFCAM:FOOTER:START -->
+<footer class="pc-site-footer">
+  <div class="pc-footer-inner">
+    <div class="pc-footer-grid">
+      <div class="pc-footer-brand-col">
+        <a class="pc-footer-brand-link" href="/">
+          <img src="/assets/brand/proofcam-mark.svg" alt="" width="30" height="30" />
+          <span>proofcam</span>
+        </a>
+        <p class="pc-footer-tagline">Free to use. Open source. Community built.</p>
+      </div>
+      <div class="pc-footer-col">
+        <h2 class="pc-footer-heading">Verification</h2>
+        <ul class="pc-footer-list">
+          <li><a href="/">Verify</a></li>
+          <li><a href="/demo/">Try the demo</a></li>
+          <li><a href="/offline/">Offline App</a></li>
+          <li><a href="/how-it-works/">How it works</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer-col">
+        <h2 class="pc-footer-heading">Community</h2>
+        <ul class="pc-footer-list">
+          <li><a href="/open-source/">Open source</a></li>
+          <li><a href="/developers/">Developers</a></li>
+          <li><a href="/network">Open network</a></li>
+          <li><a href="/creator">Proofile Studio</a></li>
+        </ul>
+      </div>
+      <div class="pc-footer-col pc-footer-col-legal">
+        <h2 class="pc-footer-heading">Help &amp; Legal</h2>
+        <ul class="pc-footer-list">
+          <li><a href="/support/">Help &amp; Support</a></li>
+          <li><a href="/report/">Report abuse</a></li>
+          <li><a href="/delete-account/">Delete account</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/terms/">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pc-footer-bottom">
+      <span>© ProofCam</span>
+      <a class="pc-footer-gh" href="https://github.com/proofcam/proofcam" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+    </div>
+  </div>
 </footer>
+<!-- PROOFCAM:FOOTER:END -->
 
 <script type="module" src="/open-source/open-source.js"></script>
 </body>

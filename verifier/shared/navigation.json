@@ -1,0 +1,75 @@
+{
+  "schema": "proofcam.navigation.v1",
+  "brand": {
+    "label": "proofcam",
+    "href": "/",
+    "icon": "/assets/brand/proofcam-mark.svg",
+    "tagline": "Free to use. Open source. Community built."
+  },
+  "primary_links": [
+    { "key": "verify", "label": "Verify", "href": "/" },
+    { "key": "how-it-works", "label": "How it works", "href": "/how-it-works/" },
+    { "key": "open-source", "label": "Open source", "href": "/open-source/" },
+    { "key": "developers", "label": "Developers", "href": "/developers/" },
+    { "key": "network", "label": "Open network", "href": "/network" }
+  ],
+  "cta": {
+    "key": "creator",
+    "label": "Proofile Studio",
+    "compact_label": "Studio",
+    "href": "/creator"
+  },
+  "mobile_extras": [
+    { "label": "Try the demo", "href": "/demo/", "tone": "butter" },
+    { "label": "Offline App", "href": "/offline/", "tone": "mint" }
+  ],
+  "footer_columns": [
+    {
+      "heading": "Verification",
+      "links": [
+        { "label": "Verify", "href": "/" },
+        { "label": "Try the demo", "href": "/demo/" },
+        { "label": "Offline App", "href": "/offline/" },
+        { "label": "How it works", "href": "/how-it-works/" }
+      ]
+    },
+    {
+      "heading": "Community",
+      "links": [
+        { "label": "Open source", "href": "/open-source/" },
+        { "label": "Developers", "href": "/developers/" },
+        { "label": "Open network", "href": "/network" },
+        { "label": "Proofile Studio", "href": "/creator" }
+      ]
+    },
+    {
+      "heading": "Help & Legal",
+      "links": [
+        { "label": "Help & Support", "href": "/support/" },
+        { "label": "Report abuse", "href": "/report/" },
+        { "label": "Delete account", "href": "/delete-account/" },
+        { "label": "Privacy", "href": "/privacy/" },
+        { "label": "Terms", "href": "/terms/" }
+      ]
+    }
+  ],
+  "footer_bottom": {
+    "copyright": "© ProofCam",
+    "github_label": "View on GitHub ↗",
+    "github_href": "https://github.com/proofcam/proofcam"
+  },
+  "standard_pages": [
+    { "path": "index.html", "active": "verify" },
+    { "path": "how-it-works/index.html", "active": "how-it-works" },
+    { "path": "open-source/index.html", "active": "open-source" },
+    { "path": "developers/index.html", "active": "developers" },
+    { "path": "network/index.html", "active": "network" },
+    { "path": "creator/index.html", "active": "creator" },
+    { "path": "profile/index.html", "active": null },
+    { "path": "privacy/index.html", "active": null },
+    { "path": "terms/index.html", "active": null },
+    { "path": "support/index.html", "active": null },
+    { "path": "delete-account/index.html", "active": null },
+    { "path": "report/index.html", "active": null }
+  ]
+}

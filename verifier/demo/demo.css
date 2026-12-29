@@ -518,3 +518,28 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+.demo-compact-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(32, 28, 50, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--ink-secondary, #514D61);
+}
+
+.demo-compact-footer a {
+  color: var(--ink, #201C32);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.demo-compact-footer a:hover {
+  color: var(--brand, #5037CF);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

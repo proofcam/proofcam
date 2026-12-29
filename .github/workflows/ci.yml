@@ -42,6 +42,7 @@ jobs:
         env:
           PYTHONPATH: .
         run: |
+          python3 verifier/generate_navigation.py --check
           python3 protocol/test_publishing_set.py
           python3 protocol/test_embedded_passport_v1.py
           python3 backend/test_merkle_ots.py

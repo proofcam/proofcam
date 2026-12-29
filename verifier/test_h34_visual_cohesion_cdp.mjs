@@ -288,8 +288,8 @@ async function main() {
         // Verify /developers/ mobile header sits on a single row at 390px!
         if (r.slug === "developers" && vp.w === 390) {
           const singleRowHdr = await cdp.evalJs(`(() => {
-            const b = document.querySelector(".dev-brand")?.getBoundingClientRect();
-            const c = document.querySelector(".dev-nav-cta")?.getBoundingClientRect();
+            const b = document.querySelector(".pc-brand")?.getBoundingClientRect();
+            const c = document.querySelector(".pc-nav-cta")?.getBoundingClientRect();
             return Boolean(b && c && Math.abs(b.top - c.top) < 16);
           })()`);
           if (!singleRowHdr) {
