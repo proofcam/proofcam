@@ -52,6 +52,8 @@ jobs:
           python3 backend/test_creator_lifecycle.py
           python3 backend/test_social_onboarding.py
           python3 backend/test_h83_social_binding.py
+          python3 backend/test_h85_live_proof_requests.py
           python3 backend/test_h59_account_deletion_and_security.py
+          python3 telegram-app/test_h86_bot_service.py
           python3 node/test_witness_node.py
           python3 node/test_mirror_node.py

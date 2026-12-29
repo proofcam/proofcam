@@ -287,6 +287,17 @@ def plan_update_action(
     )
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"Redirect blocked ({code})", headers, fp)
+
+
+SAFE_OPENER = urllib.request.build_opener(
+    urllib.request.ProxyHandler({}),
+    _NoRedirectHandler(),
+)
+
+
 def call_telegram_api(token: str, method: str, payload: dict, timeout: float = 35.0) -> dict:
     # Hard architectural invariant: this service is structurally incapable of calling `getFile`!
     if method.lower() == "getfile":
@@ -299,7 +310,7 @@ def call_telegram_api(token: str, method: str, payload: dict, timeout: float = 3
         headers={"Content-Type": "application/json", "Accept": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with SAFE_OPENER.open(req, timeout=timeout) as resp:
         return json.loads(resp.read(256 * 1024).decode("utf-8"))
 
 
@@ -373,7 +384,7 @@ def run_polling_loop(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="ProofCam Zero-Media Telegram Bot Responder (H86.1)")
-    parser.add_argument("--token-file", type=Path, default=Path("/etc/proofcam/credentials/telegram-bot-token"))
+    parser.add_argument("--token-file", type=Path, default=Path("/etc/proofcam/bot-credentials/telegram-bot-token"))
     parser.add_argument("--webapp-url", default=DEFAULT_WEBAPP_URL)
     parser.add_argument("--bot-username", default=DEFAULT_BOT_USERNAME)
     parser.add_argument("--short-name", default=DEFAULT_SHORT_NAME)
