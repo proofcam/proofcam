@@ -1,0 +1,15 @@
+{
+  "capability_secret_hex": "5152535455565758595a5b5c5d5e5f60",
+  "lookup_id_hex": "76d00bb0aed9baa2ec03a9476bc1a7cb",
+  "core_id_hex": "7a837acd06ba032534463210a94be606a84fd0d41a61fcab24e46269220b1574",
+  "media_kind": "photo",
+  "watermark_scheme": "proofcam-dct-norm512-v1",
+  "descriptor_alg": "proofcam-msgrid-v2",
+  "verified_handle": "@LegacyPhotoCreator",
+  "display_name": "Legacy Photo Creator",
+  "final_sha256_hex": "ab59a0df9b94f19ec3cba70b5bd6fe4f81b12470b16991115d8993972ad0fd3f",
+  "width": 1024,
+  "height": 768,
+  "device_trust": "historical_only",
+  "timestamp": "not_included"
+}

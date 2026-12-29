@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>proofcam — Check where a photo came from</title>
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/styles/video-evidence.css" />
+</head>
+<body>
+<header class="site-header">
+  <a class="brand-link" href="/">
+    <img class="brand-mark" src="/assets/brand/proofcam-mark.svg" alt="" width="36" height="36" />
+    <span>proofcam</span>
+    <span class="beta-chip">BETA</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a class="active nav-hide-mobile" href="/">Verify</a>
+    <a class="nav-hide-mobile" href="/offline/">Offline App</a>
+    <a class="nav-hide-mobile" href="#how-it-works">How it works</a>
+    <a class="nav-hide-mobile" href="/network">Open network</a>
+    <a class="nav-cta" href="/creator">Proofile Studio ↗</a>
+  </nav>
+</header>
+
+<main class="page-shell">
+  <section class="hero">
+    <span class="hero-sticker">REAL PHOTOS. REAL CREDIT.</span>
+    <h1>Check a photo or video.</h1>
+    <p class="hero-sub">See who signed it and whether it matches their original capture.</p>
+  </section>
+
+  <section class="booth-stage" id="boothStage" data-state="input" aria-label="Photo and video verifier">
+    <input id="fileInput" type="file" accept="image/*,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" class="hidden" />
+
+    <!-- Optional Expected Creator Context (`/?expected=@handle` from public creator profile) -->
+    <div class="expected-creator-bar hidden" id="expectedCreatorBar" role="status" aria-live="polite">
+      <div id="expectedCreatorText"></div>
+      <button class="action-secondary" type="button" id="clearExpectedCreatorBtn">Clear</button>
+    </div>
+
+    <!-- Preloaded Signed Verification Link Card (`/r/<id>#s=...`) -->
+    <div class="preload-card hidden" id="linkPreloadCard" role="status" aria-live="polite">
+      <div class="creator-hdr">✓ SIGNED CAPTURE RECORD LOADED FROM LINK</div>
+      <div class="creator-handle" id="linkPreloadHandle"></div>
+      <div class="creator-hint" id="linkPreloadMeta"></div>
+      <a class="cta-link hidden" id="linkPreloadCta" href="#" target="_blank" rel="noopener noreferrer">Visit official creator profile ↗</a>
+      <div class="creator-hint link-preload-prompt"><strong>Does your photo match?</strong> Choose the photo below to check locally against this verified record (zero image bytes uploaded).</div>
+    </div>
+
+    <div class="surface-card" id="inputCard">
+      <div class="mode-tabs" role="tablist" aria-label="Verification input method">
+        <button class="mode-tab active" type="button" role="tab" id="tabChoosePhoto" aria-selected="true">Choose file</button>
+        <button class="mode-tab" type="button" role="tab" id="tabPasteLink" aria-selected="false">Paste link</button>
+      </div>
+
+      <div id="photoModePanel">
+        <div class="dropzone" id="dropzone">
+          <img class="drop-art" src="/assets/illustrations/photo-booth-drop.svg" alt="" width="180" height="115" />
+          <h2 id="dropzoneHeading">Drop a photo or video right here.</h2>
+          <p id="dropzoneSub">Choose a saved photo, screenshot, or video up to 30 seconds<span class="desktop-only-hint"> — or drop / paste (⌘V / Ctrl+V) anywhere</span>.</p>
+          <button class="action-primary" type="button" id="choosePhotoBtn">Choose photo or video ↑</button>
+        </div>
+      </div>
+
+      <div id="linkModePanel" class="link-panel hidden">
+        <label for="pasteLinkInput">Paste a ProofCam link or public post link</label>
+        <input id="pasteLinkInput" class="text-input" type="url" inputmode="url" placeholder="https://proofcam.me/r/...#s=... or post URL" autocomplete="off" />
+        <button class="action-primary" type="button" id="checkLinkBtn">Check link</button>
+        <div class="link-feedback hidden" id="pasteLinkFeedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="privacy-pill">
+        <span aria-hidden="true">🔒</span>
+        <div><strong>Your file stays on this device.</strong> ProofCam checks it locally. Online verification retrieves signed records without uploading your photo or video.</div>
+      </div>
+
+      <div class="oss-credibility-row">
+        <a class="oss-credibility-link" id="homeOpenSourceLink" href="/open-source/">
+          <span class="oss-gh-badge" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          </span>
+          <span>Free · Open source · Community built ↗</span>
+        </a>
+      </div>
+
+      <details class="passport-drawer hidden" id="passportDrawer" aria-hidden="true">
+        <summary>Have a ProofCam Passport (.proofcam.json)? Verify offline ▾</summary>
+        <div class="passport-body">
+          <p class="creator-hint">Once this verifier is open, you can load a saved <strong>ProofCam Passport</strong> to check a photo or video without an internet connection — or <a href="/offline/">install the dedicated Offline Verifier App ↗</a>.</p>
+          <div class="passport-controls">
+            <input class="hidden" id="passportFileInput" type="file" accept=".json,application/json,application/vnd.proofcam.passport+json" />
+            <button class="action-secondary" type="button" id="choosePassportBtn">Choose Passport (.proofcam.json)</button>
+            <button class="action-secondary hidden" type="button" id="removePassportBtn">Remove Passport</button>
+          </div>
+          <div class="link-feedback hidden" id="passportStatus" role="status" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details class="color-guide">
+        <summary>What do the verification colors mean? ▾</summary>
+        <p class="creator-hint"><strong>🟢 Exact file verified:</strong> Matches the creator's signed original byte-for-byte (choose untouched files from iOS <strong>Files</strong>). <strong>🔵 Strong visual match:</strong> Normal for Instagram, Messages, screenshots, and Photo Library copies. <strong>🟠 Differences detected:</strong> Localized edits found. <strong>⚪ No record found:</strong> No ProofCam signature detected (does not mean fake).</p>
+      </details>
+
+      <!-- DEMO_FIXTURES_START -->
+      <div class="sample-label">GOLDEN FIXTURE INTERACTIVE TESTS:</div>
+      <div class="demo-row">
+        <button class="btn green" type="button" data-sample="export.jpg">🟢 Exact Original</button>
+        <button class="btn blue" type="button" data-sample="derivative_instagram_sim.jpg">🔵 IG Recompress</button>
+        <button class="btn amber" type="button" data-sample="tampered_center_patch.jpg">🟠 Center Tamper</button>
+      </div>
+      <!-- DEMO_FIXTURES_END -->
+    </div>
+
+    <div class="surface-card status-card hidden" id="statusBar" role="status" aria-live="polite"></div>
+
+    <div class="surface-card result-card hidden" id="resultCard" aria-live="polite">
+      <div class="test-pill hidden" id="testBanner"></div>
+      <div class="badge-banner" id="badgeBanner">
+        <div class="badge-icon" id="badgeIcon" aria-hidden="true"></div>
+        <div>
+          <div class="badge-title" id="badgeTitle" tabindex="-1"></div>
+          <div class="badge-desc" id="badgeDesc"></div>
+        </div>
+      </div>
+
+      <div class="capture-evidence-box hidden" id="captureEvidenceBox">
+        <div class="capture-evidence-hdr" id="captureEvidenceHdr">PHYSICAL CAPTURE EVIDENCE</div>
+        <div class="capture-evidence-title" id="captureEvidenceTitle"></div>
+        <div class="capture-evidence-detail" id="captureEvidenceDetail"></div>
+        <div class="capture-evidence-meta hidden" id="captureEvidenceMeta"></div>
+      </div>
+
+      <img class="preview-img" id="previewImg" alt="Local preview" />
+      <video class="preview-video hidden" id="previewVideo" controls playsinline preload="metadata"></video>
+
+      <div class="video-timeline-box hidden" id="videoTimelineBox" aria-label="Video evidence timeline">
+        <div class="video-timeline-hdr" id="videoTimelineHdr">VIDEO EVIDENCE TIMELINE</div>
+        <div class="video-timeline-bar" id="videoTimelineBar" role="group" aria-label="Per-second video verification segments"></div>
+        <div class="video-timeline-legend" id="videoTimelineLegend"></div>
+        <div class="video-audio-row hidden" id="videoAudioRow"></div>
+      </div>
+
+      <div class="creator-box hidden" id="creatorBox">
+        <div class="creator-hdr">VERIFIED CREATOR ATTRIBUTION (SIGNED BINDING)</div>
+        <div class="mismatch-alert hidden" id="creatorMismatchAlert" role="alert"></div>
+        <div class="creator-handle" id="creatorHandle"></div>
+        <div class="creator-hint">ProofCam verifies individual captures, not every image an account posts. Check the creator's official profile before subscribing or sending money.</div>
+        <a class="cta-link" id="creatorCta" href="#" target="_blank" rel="noopener noreferrer">Visit official profile ↗</a>
+      </div>
+
+      <div class="result-actions">
+        <button class="action-primary" type="button" id="checkAnotherBtn">Check another photo or video</button>
+        <button class="action-secondary hidden" type="button" id="savePassportBtn">⬇ Save ProofCam Passport</button>
+        <button class="action-secondary hidden" type="button" id="tryAnotherCopyBtn">Try another copy of this photo</button>
+      </div>
+
+      <details>
+        <summary>Technical proof &amp; diagnostics ▾</summary>
+        <div class="bundle-actions hidden" id="bundleActions">
+          <button class="action-secondary" type="button" id="downloadBundleBtn">⬇ Download Evidence (.json)</button>
+          <button class="action-secondary" type="button" id="copyDiagBtn">📋 Copy Diagnostics</button>
+        </div>
+        <div class="kv-grid" id="kvGrid"></div>
+        <div class="net-log" id="netLog"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- H34.1 Side-by-Side Discovery Cards (Butter Demo + Mint Offline Verifier) -->
+  <section class="discovery-section" aria-label="Try ProofCam demo or offline app">
+    <div class="discovery-grid">
+      <article class="discovery-card butter">
+        <span class="discovery-badge raspberry">INTERACTIVE DEMO</span>
+        <h2>Can you spot the edit?</h2>
+        <p>Try three versions of one photo.</p>
+        <a class="action-primary discovery-cta" id="tryInteractiveDemoBtn" href="/demo/">Try the demo →</a>
+      </article>
+      <article class="discovery-card mint">
+        <span class="discovery-badge paper">WORKS IN AIRPLANE MODE</span>
+        <h2>No signal? No problem.</h2>
+        <p>Save the verifier for offline use.</p>
+        <a class="action-primary discovery-cta" href="/offline/">Get the offline app →</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block" id="how-it-works">
+    <div class="section-heading">
+      <h2>How ProofCam works</h2>
+    </div>
+    <div class="steps-grid">
+      <article class="step-card pink">
+        <span class="step-num">01</span>
+        <h3>Snap it</h3>
+        <p>A creator captures a photo or video with ProofCam, backed by Apple hardware attestation and depth sensing.</p>
+      </article>
+      <article class="step-card butter">
+        <span class="step-num">02</span>
+        <h3>Sign it</h3>
+        <p>ProofCam creates a signed cryptographic record and invisible watermark without ever storing media on our servers.</p>
+      </article>
+      <article class="step-card mint">
+        <span class="step-num">03</span>
+        <h3>Check it</h3>
+        <p>Drop any copy here — or verify offline with a Passport — to check its connection to the signed original.</p>
+      </article>
+    </div>
+    <div class="network-nudge">
+      <a class="action-secondary" href="/how-it-works/">How it works under the hood →</a>
+      <a class="action-secondary" href="/network">Explore the open network ↗</a>
+    </div>
+  </section>
+
+  <!-- H42 Animated Film Candy Bitcoin Provenance Explainer (Normie-Friendly + Deep Click-Through) -->
+  <section class="section-block" id="bitcoinMagicSection" aria-label="How ProofCam uses Bitcoin timestamps">
+    <div class="surface-card btc-magic-card">
+      <div class="btc-magic-header">
+        <div>
+          <span class="hero-sticker butter">PROOF THAT TRAVELS THROUGH TIME</span>
+          <h2>A little bit of Bitcoin magic.</h2>
+          <p class="creator-hint">ProofCam can combine digital fingerprints into a public checkpoint. Once anchored and independently verified, Bitcoin provides additional evidence that the record existed by that time.</p>
+        </div>
+        <button class="action-secondary btc-replay-btn" type="button" id="btcReplayBtn" aria-label="Replay Bitcoin timestamp animation">↻ Replay</button>
+      </div>
+
+      <div class="btc-stage-grid" id="btcStageGrid">
+        <article class="btc-stage btc-stage-1">
+          <div class="btc-art" aria-hidden="true">
+            <svg viewBox="0 0 120 88" width="120" height="88" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect class="btc-cam-body" x="16" y="20" width="88" height="54" rx="16" fill="#FFD84A" stroke="#201C32" stroke-width="3"/>
+              <rect x="34" y="12" width="24" height="10" rx="5" fill="#FA598E" stroke="#201C32" stroke-width="2.5"/>
+              <circle cx="60" cy="47" r="16" fill="#201C32"/>
+              <circle class="btc-lens-flash" cx="60" cy="47" r="8" fill="#8DE8CA"/>
+              <rect class="btc-eject-photo" x="78" y="6" width="28" height="32" rx="6" fill="#FFFAEF" stroke="#201C32" stroke-width="2.5"/>
+              <rect class="btc-eject-photo" x="83" y="11" width="18" height="15" rx="3" fill="#3657F5"/>
+            </svg>
+          </div>
+          <span class="btc-step-tag">01</span>
+          <h3>You capture it.</h3>
+          <p>Your iPhone signs a record of your capture.</p>
+        </article>
+
+        <article class="btc-stage btc-stage-2">
+          <div class="btc-art" aria-hidden="true">
+            <svg viewBox="0 0 120 88" width="120" height="88" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14" y="24" width="34" height="40" rx="8" fill="#FFFAEF" stroke="#201C32" stroke-width="3"/>
+              <rect x="20" y="30" width="22" height="18" rx="4" fill="#FA598E"/>
+              <path class="btc-flow-arrow" d="M53 44 H70 M64 38 L70 44 L64 50" stroke="#201C32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect class="btc-hash-token" x="74" y="22" width="34" height="44" rx="12" fill="#5037CF" stroke="#201C32" stroke-width="3"/>
+              <path class="btc-hash-token" d="M84 36 H98 M84 44 H94 M84 52 H98" stroke="#FFD84A" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="btc-step-tag">02</span>
+          <h3>ProofCam makes a fingerprint.</h3>
+          <p>A small digital fingerprint represents the record.</p>
+        </article>
+
+        <article class="btc-stage btc-stage-3">
+          <div class="btc-art" aria-hidden="true">
+            <svg viewBox="0 0 120 88" width="120" height="88" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path class="btc-tree-line" d="M24 66 L40 44 L60 22 M52 66 L40 44 M68 66 L80 44 L60 22 M96 66 L80 44" stroke="#201C32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle class="btc-leaf-1" cx="24" cy="66" r="8" fill="#FA598E" stroke="#201C32" stroke-width="2.5"/>
+              <circle class="btc-leaf-2" cx="52" cy="66" r="8" fill="#FFD84A" stroke="#201C32" stroke-width="2.5"/>
+              <circle class="btc-leaf-3" cx="68" cy="66" r="8" fill="#8DE8CA" stroke="#201C32" stroke-width="2.5"/>
+              <circle class="btc-leaf-4" cx="96" cy="66" r="8" fill="#3657F5" stroke="#201C32" stroke-width="2.5"/>
+              <circle class="btc-root-node" cx="60" cy="22" r="11" fill="#5037CF" stroke="#201C32" stroke-width="3"/>
+              <circle class="btc-root-node" cx="60" cy="22" r="4" fill="#FFD84A"/>
+            </svg>
+          </div>
+          <span class="btc-step-tag">03</span>
+          <h3>Thousands can share one stamp.</h3>
+          <p>Fingerprints can be combined into a single public checkpoint.</p>
+        </article>
+
+        <article class="btc-stage btc-stage-4">
+          <div class="btc-art" aria-hidden="true">
+            <svg viewBox="0 0 120 88" width="120" height="88" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect class="btc-block" x="34" y="20" width="52" height="52" rx="14" fill="#FF9F1C" stroke="#201C32" stroke-width="3"/>
+              <text class="btc-block" x="60" y="54" text-anchor="middle" fill="#201C32" font-family="system-ui, sans-serif" font-size="26" font-weight="900">₿</text>
+              <circle class="btc-sparkle-1" cx="22" cy="22" r="4.5" fill="#FA598E"/>
+              <circle class="btc-sparkle-2" cx="99" cy="24" r="5" fill="#8DE8CA"/>
+              <circle class="btc-sparkle-3" cx="98" cy="68" r="4" fill="#FFD84A"/>
+            </svg>
+          </div>
+          <span class="btc-step-tag">04</span>
+          <h3>Bitcoin can preserve the timestamp.</h3>
+          <p>Once confirmed and independently checked, that timestamp can help establish that the record existed by a particular point in time.</p>
+        </article>
+      </div>
+
+      <div class="btc-stream-mount" id="homeProofStream" data-proof-stream="1" data-proof-stream-compact="true"></div>
+
+      <div class="btc-magic-footer">
+        <span class="btc-privacy-pill">🔒 Your photos and videos are never posted to Bitcoin.</span>
+        <a class="action-primary" id="howItWorksDeepLink" href="/how-it-works/">How it works under the hood →</a>
+      </div>
+
+      <details class="btc-faq-details" id="btcFaqDetails">
+        <summary>What can Bitcoin actually tell me? ▾</summary>
+        <div class="btc-faq-table-wrap">
+          <table class="btc-faq-table">
+            <thead>
+              <tr>
+                <th scope="col">Question</th>
+                <th scope="col">Answer</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Does Bitcoin store my photograph?</td>
+                <td><strong>No</strong></td>
+              </tr>
+              <tr>
+                <td>Can it help establish that a record existed?</td>
+                <td><strong>Yes</strong>, with a validated timestamp</td>
+              </tr>
+              <tr>
+                <td>Does it prove the exact shutter time?</td>
+                <td><strong>No</strong></td>
+              </tr>
+              <tr>
+                <td>Does it prove everything depicted is true?</td>
+                <td><strong>No</strong></td>
+              </tr>
+              <tr>
+                <td>Can I verify a ProofCam Passport offline?</td>
+                <td><strong>Yes</strong>, when the required evidence and capability are available</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- H34.2 / H75 Consolidated ProofCam Stories Cinema Showcase (Featured Player + 3 Selectable Poster Cards + Optional 0:30 Launch Film Pill) -->
+  <section class="film-section" id="proofcamStoriesSection" aria-label="ProofCam Stories short films">
+    <div class="section-heading">
+      <h2>ProofCam Stories</h2>
+      <p class="creator-hint">A few short stories about photos, people, and proof.</p>
+      <div class="stories-launch-row">
+        <button class="launch-anthem-pill" type="button" id="storyWatchAnthemBtn" aria-pressed="false" aria-controls="storyPanel">&#9654; Watch the launch film &middot; 0:30</button>
+      </div>
+    </div>
+    <div class="film-card stories-card">
+      <div id="storyPanel" role="tabpanel" aria-labelledby="storyTabPromo">
+        <div class="film-header">
+          <h3 id="storyActiveTitle">Who Shot That?</h3>
+          <span class="film-meta" id="storyActiveMeta">0:15 · WITH SOUND</span>
+        </div>
+        <p class="creator-hint" id="storyActiveTagline">See who signed the shot.</p>
+        <video class="film-player" id="storyFeaturedVideo" controls playsinline preload="none" width="1280" height="720" poster="/assets/videos/promo-brand-poster.png?v=h75">
+          <source id="storySourceWebm" src="/assets/videos/promo-brand.webm?v=h75" type="video/webm" />
+          <source id="storySourceMp4" src="/assets/videos/promo-brand.mp4?v=h75" type="video/mp4" />
+          <track id="storyTrackEn" kind="captions" srclang="en" label="English" src="/assets/videos/promo-brand.en.vtt?v=h75" default />
+        </video>
+      </div>
+
+      <div class="stories-picker" role="tablist" aria-label="Choose a ProofCam film">
+        <button class="story-pick active" type="button" role="tab" id="storyTabPromo" data-story="promo-brand" aria-selected="true" aria-controls="storyPanel" tabindex="0">
+          <img class="story-pick-thumb" src="/assets/videos/promo-brand-poster.png?v=h75" alt="" width="160" height="90" loading="lazy" />
+          <span class="story-pick-title">Who Shot That?</span>
+          <span class="story-pick-dur">0:15</span>
+        </button>
+        <button class="story-pick" type="button" role="tab" id="storyTabPassport" data-story="offline-passport" aria-selected="false" aria-controls="storyPanel" tabindex="-1">
+          <img class="story-pick-thumb" src="/assets/videos/offline-passport-poster.png?v=h75" alt="" width="160" height="90" loading="lazy" />
+          <span class="story-pick-title">No Bars. Still Proof.</span>
+          <span class="story-pick-dur">0:15</span>
+        </button>
+        <button class="story-pick" type="button" role="tab" id="storyTabVerify" data-story="check-proofile" aria-selected="false" aria-controls="storyPanel" tabindex="-1">
+          <img class="story-pick-thumb" src="/assets/videos/check-proofile-poster.png?v=h77" alt="" width="160" height="90" loading="lazy" />
+          <span class="story-pick-title">Check the Proofile.</span>
+          <span class="story-pick-dur">0:15</span>
+        </button>
+      </div>
+
+      <details class="film-transcript" id="storyTranscriptDetails">
+        <summary>Read film transcript ▾</summary>
+        <p id="storyActiveTranscript">[Upbeat 128 BPM club-pop beat and camera shutter snap.] “Who shot that?” “Me.” “ProofCam signs the shot. Share it. Check it. Keep the credit. ProofCam.” [PROOFCAM · Sign the shot. Keep the credit. · proofcam.me]</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span><strong>proofcam</strong> · Open-source zero-upload media provenance</span>
+  <span><a href="/how-it-works/">How it works</a> · <a href="/demo/">Demo</a> · <a href="/offline/">Offline App</a> · <a href="/developers/">Developers</a> · <a href="/open-source/">Open source</a> · <a href="/network">Open network</a> · <a href="/creator">Proofile Studio</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Help &amp; Support</a> · <a href="/report/">Report</a></span>
+</footer>
+
+<div class="window-drop-overlay hidden" id="windowDropOverlay" aria-hidden="true">
+  <div class="window-drop-card">
+    <div class="window-drop-icon">📷</div>
+    <div class="window-drop-title">Drop to verify locally</div>
+    <div class="window-drop-sub">Zero photo or video bytes ever leave your device.</div>
+  </div>
+</div>
+
+<script type="module" src="/app.js"></script>
+<script type="module" src="/proof_stream.js"></script>
+</body>
+</html>

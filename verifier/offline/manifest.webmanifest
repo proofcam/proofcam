@@ -1,0 +1,30 @@
+{
+  "id": "/offline/",
+  "name": "ProofCam — Offline Verifier",
+  "short_name": "ProofCam",
+  "description": "Verify photos, videos and ProofCam Passports on this device.",
+  "start_url": "/offline/",
+  "scope": "/offline/",
+  "display": "standalone",
+  "background_color": "#FFFAEF",
+  "theme_color": "#FFD84A",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/offline/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/offline/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/offline/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

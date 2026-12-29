@@ -1,0 +1,83 @@
+{
+  "v": 1,
+  "creator_id_hex": "11223344556677889900aabbccddeeff",
+  "device_key_id_hex": "b33e4d1c20df27891225e731ac50234b",
+  "device_pubkey_sec1_hex": "048e533b6fa0bf7b4625bb30667c01fb607ef9f8b8a80fef5b300628703187b2a373eb1dbde03318366d069f83a6f5900053c73633cb041b21c55e1a86c1f400b4",
+  "challenge_id_hex": "aabbccddeeff00112233445566778899",
+  "secret_hex": "0123456789abcdef0123456789abcdef",
+  "lookup_id_hex": "ae7614f07bca74bc319089e1acaa3094",
+  "nonce_hex": "102030405060708090a0b0c0",
+  "final_mp4_sha256_hex": "d53f0b7869e10e99d823bca2269a1c3f1dc581a42fdb9457a9b4cbba210fb412",
+  "captured_at_iso": "2026-12-27T18:00:00Z",
+  "timeline_merkle_root_hex": "3ebbfa84619af8f3d992f3f2f34142a64b39391b2e006df07cb611d09e6db3bc",
+  "segments": [
+    {
+      "idx": 0,
+      "start_ms": 0,
+      "end_ms": 1000,
+      "anchor_ms": 500,
+      "visual_desc_hex": "00070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1",
+      "depth_evidence": "consistentWith3DScene"
+    },
+    {
+      "idx": 1,
+      "start_ms": 1000,
+      "end_ms": 2000,
+      "anchor_ms": 1500,
+      "visual_desc_hex": "1f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0",
+      "depth_evidence": "inconclusive"
+    },
+    {
+      "idx": 2,
+      "start_ms": 2000,
+      "end_ms": 3000,
+      "anchor_ms": 2500,
+      "visual_desc_hex": "3e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8ef",
+      "depth_evidence": "consistentWith3DScene"
+    },
+    {
+      "idx": 3,
+      "start_ms": 3000,
+      "end_ms": 4000,
+      "anchor_ms": 3500,
+      "visual_desc_hex": "5d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e",
+      "depth_evidence": "inconclusive"
+    },
+    {
+      "idx": 4,
+      "start_ms": 4000,
+      "end_ms": 5000,
+      "anchor_ms": 4500,
+      "visual_desc_hex": "7c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d",
+      "depth_evidence": "consistentWith3DScene"
+    }
+  ],
+  "local_statement_cose_b64u": "0oRVogEmBFCzPk0cIN8niRIl5zGsUCNLoFkBYKthdgFkdHlwZXggbG9jYWxfdmlkZW9fY2FwdHVyZV9zdGF0ZW1lbnRfdjFpbG9va3VwX2lkUK52FPB7ynS8MZCJ4ayqMJRqY3JlYXRvcl9pZFARIjNEVWZ3iJkAqrvM3e7_a2NhbWVyYV9tb2Rlb2Zyb250X3RydWVkZXB0aGtkdXJhdGlvbl9tcxkTiGxmaW5hbF9zaGEyNTZYINU_C3hp4Q6Z2CO8oiaaHD8dxYGkL9uUV6m0y7ohD7QSbWRldmljZV9rZXlfaWRQsz5NHCDfJ4kSJecxrFAjS25kZXB0aF9ldmlkZW5jZXVjb25zaXN0ZW50V2l0aDNEU2NlbmVzY2FwdHVyZWRfYXRfY2xhaW1lZHQyMDI2LTEyLTI3VDE4OjAwOjAwWnR0aW1lbGluZV9tZXJrbGVfcm9vdFggPrv6hGGa-PPZkvPy80FCpks5ORsuAG3wfLYR0J5ts7xYQGGR-EvIHjDDWjXN9XZaWNbxZkplRf-_shANKmkruJXjtqXkksUFH884HzRy083XxI0M_mwuGl2KmbUdhvPv9AE",
+  "receipt_cose_b64u": "0oRVogEmBFCzPk0cIN8niRIl5zGsUCNLoFkHTKlhdgFnY2FwdHVyZadmc291cmNlbWluX2FwcF9jYW1lcmFqbWVkaWFfa2luZGV2aWRlb2pwcm9jZXNzaW5npGZwb2xpY3l0Y2FtZXJhX3BpcGVsaW5lX29ubHlqb3BlcmF0aW9uc4BvZXh0ZXJuYWxfaW1wb3J09HVnZW5lcmF0aXZlX3Byb2Nlc3Npbmf0a2NhbWVyYV9tb2Rlb2Zyb250X3RydWVkZXB0aG5kZXB0aF9ldmlkZW5jZXVjb25zaXN0ZW50V2l0aDNEU2NlbmVuZGVwdGhfcG9saWN5X3YCbnZpZGVvX3BvbGljeV92AWhldmlkZW5jZaNkbW9kZWxlbmNyeXB0ZWRfdjFlbm9uY2VMECAwQFBgcICQoLDAamNpcGhlcnRleHRZBSdgJjiamQx23Q6ynqvMkTthHVLJPRkp_yUuwTmW2asTQg1hX77weWAfM8qny1pvk7l_Zgi-UjpZjNgsEeoKSXOLjCcUTTxYjEBW_C4nV82RZRF3A1aUu-9RjeoiW7aGCd4AbqXPDx8P_u0xuyh6jGBHugwicrX1c1mHFybxwsfEn15NpZP7zrc8rCTO-5OJGq6UJVAazq8qpubVUgnKg--b-5B-48y55QsgWhFOiODd0OjDwkKaos7ArsSLa-Fxo1lKelZEUAIkqTQJhIZurjjYS3_wU-PsneC7OhMUi-pgYt2JgeI9LXqJuly5JiXqRC2YdoXzgK-jVCkTv4DVcH3fvVh9dxcGdJcsujVhZNoRtcS_-q7MlWZcr-1E324GjxV4mEDwbKEgVQ1WuhMhnjqLDU3ScN9-10OVhkdQ7TBfwrC8emFFn5NZf8dq4W6cmQ_1EZVnG_UVnia_ZmpkwFxcBdS-wHgGp3NNL9nqnvGo5Ha-2AHDr08U5ak6vWzRMyW93MmAncnK2TpHg0OvCJrwDeH_wxDyCLVEP0aWkCro-OYV6j4B_W4POFnX076pBX1xlZKBrPWeh_khTrqsLBq0R9Z85FXhRFKHUmD6Mhz8NK3KGKk3NK42u7qh6DGLS0N8nZWkoG962VG3zmtS-aurwMFmCkMQATq-LvirkKQ-WFagodiEJgMrkDdEX7WktCklYmsq3CQPJH6Jl3bnvjzUnHYasfX_6afp_gR6Mdk57-Nf-8UueLPNxVN_N1EerFamIyAG5gDY2hmb3KX9s_6L6b8GP7XHSBWWfB-osyjQFIZZ2vYXFTnzzs3huqQxW2JyGiNX5Dkm7cVn6m5WOxgn81xDy_vcP4-1zKzS62S4in5HTrOemOaUTT_elaJJg8OY9hU8RUH0Oic_URw97FAXZWHNaR1nmk433JymWdtIh99GB2ymLLB7HYtbFH0INdeVsEXbRLydC1oZgLGwJXtDwS1xaYCu_vszvMu1voqOKJmxzixt1L1yfIAkzi9veMviZocTDb9BCaxobYe7yY2pnoQxJUlcZ6JP314cKauzPq3jorUlPvbpyMOGettE3Vrp2L5uDP8aAk3MOTmmmEmk73DdBeKiCpyhaMG8houqAab4U5ksCXvW8rOwkkmswHTPb66LVpTvcXHJVkMnV122px3OYEoHOVDD4ghELRdvrVfSkboPFpWQVVa0eqnumlsOpPLWWJf-kXds5lpzWHjwgyfho7OcFrBcPL-LfTjvgdChqiCnpRnmjFhle6Fo4FoVK9afBU2kPdY-NPTUnp2oZIjKfwvfQ6elZCzF_I1kTt1Bwf9dqmmbR64J5PavYNRAkqcdhIGMIrQ8gqkXOWjR5T9yZseZ6mcFoYEr8lLmVMTde8A5TiMQ_IskVxyhtW7f5wEBum-q73R4hoTlEDeCvk0cRukW1Gz0zGeaEQgV1wBm0KbrFiAG-5poIw0R_tJgQjmEYiNnsX1xqDdJI7ZjQa2HXql9Sws2IGkCnHaKq7owiEYBAW22l8ZuJH_qpL7y-YTYw_FviDhcg6jt6lPB2mMC8oxt-VdUX4V8Emudp33HfzAdZuSAtHF4XtTBa7jkkNgG_QRcFJ612eBncED1f7Sk-vJEfzqVuCYZG2nHssedEU315Cfv3H49GTp-knJDLfhmnvKvq3ZE1hW9oH_bONzJVam2ttToD7PhPy4dXkMipR1a6YEe5d4N0XWiOuHmpD9LWs3IvoO2-pVe-La2fFdhXZOK0WlmcmVzaG5lc3OibGNoYWxsZW5nZV9pZFCqu8zd7v8AESIzRFVmd4iZc2NhcHR1cmVkX2F0X2NsYWltZWR0MjAyNi0xMi0yN1QxODowMDowMFppbG9va3VwX2lkUK52FPB7ynS8MZCJ4ayqMJRpd2F0ZXJtYXJromZzY2hlbWV4GnByb29mY2FtLXRpbGV3bS12Mi4xLXZpZGVvbHBheWxvYWRfYml0cxiAamNyZWF0b3JfaWRQESIzRFVmd4iZAKq7zN3u_2p2aXNpYmlsaXR5Z3ByaXZhdGVtZGV2aWNlX2tleV9pZFCzPk0cIN8niRIl5zGsUCNLWEAPQY-0CKIu50tBevTVz0GoJvYwx9LjjXnmWycdWOVaxeRqerwANabAlyXXRkPpmrRsB7HvDGXZ4JLkzPZBw1EV",
+  "delta_1080x1920_video_range_samples": {
+    "coords": [
+      [
+        0,
+        0
+      ],
+      [
+        17,
+        41
+      ],
+      [
+        512,
+        640
+      ],
+      [
+        1919,
+        1079
+      ]
+    ],
+    "values_i8": [
+      0,
+      -2,
+      0,
+      0
+    ]
+  }
+}

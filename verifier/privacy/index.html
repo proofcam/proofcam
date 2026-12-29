@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Privacy Policy — proofcam</title>
+<meta name="description" content="ProofCam Privacy Policy: zero-upload media verification, on-device Secure Enclave signing, optional calibrated depth, encrypted evidence, transparency logs, and permanent account deletion." />
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <a class="brand-link" href="/">
+    <img class="brand-mark" src="/assets/brand/proofcam-mark.svg" alt="" width="36" height="36" />
+    <span>proofcam</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a class="nav-hide-mobile" href="/">Verify</a>
+    <a class="nav-hide-mobile" href="/how-it-works">How it works</a>
+    <a class="nav-hide-mobile" href="/support/">Support</a>
+    <a class="nav-cta" href="/creator">Proofile Studio</a>
+  </nav>
+</header>
+
+<main class="page-shell">
+  <section class="hero">
+    <span class="hero-sticker mint">PRIVACY POLICY · EFFECTIVE DECEMBER 2026</span>
+    <h1>Your photos stay yours. Zero media uploads.</h1>
+    <p class="hero-sub">ProofCam is built so neither ProofCam nor any verification server ever receives, inspects, or stores your raw photographs, videos, or microphone audio.</p>
+  </section>
+
+  <section class="section-block">
+    <article class="surface-card">
+      <h2>1. Media Stays On Your Device</h2>
+      <p>When you capture a photo or video in the ProofCam iOS app — or verify a photo or video in the iOS app or browser at <code>proofcam.me</code> — your image and video bytes are processed strictly locally on your device. Original photos, videos, depth maps, and audio tracks are never uploaded to ProofCam servers.</p>
+    </article>
+
+    <article class="surface-card">
+      <h2>2. What Data ProofCam Collects</h2>
+      <ul class="hw-list">
+        <li><strong>Proofile Identity (User ID &amp; Profile Content):</strong> Your chosen <code>@handle</code>, display name, and optional verified links or connected social accounts (such as X, Bluesky, or your website domain) if you choose to link them.</li>
+        <li><strong>Device Cryptographic Credentials (Device ID):</strong> Your iPhone's non-exportable Secure Enclave P-256 public signing key, Apple App Attest public credential and assertion counter, and device status (active, retired, lost, or revoked). Private signing keys never leave your iPhone's Secure Enclave.</li>
+        <li><strong>Signed Capture Receipts (Zero Pixels):</strong> When you register a capture, ProofCam stores a signed cryptographic receipt containing file hashes, timestamp claims, camera sensor class, and an AES-256-GCM encrypted evidence blob whose decryption key is derived from the invisible watermark inside your exported file. ProofCam cannot decrypt that evidence blob without your file.</li>
+        <li><strong>Operational Security Metadata:</strong> Ephemeral rate-limiting counters (salted, in-memory only; raw IP addresses are not written to database tables) and security audit events (such as device enrollment or revocation).</li>
+      </ul>
+    </article>
+
+    <article class="surface-card">
+      <h2>3. Scene Depth &amp; Camera Sensors</h2>
+      <p>On supported iPhones (Rear LiDAR / Front TrueDepth), ProofCam evaluates 3D depth geometry locally on your iPhone to detect flat-surface recapture (such as photographing a computer screen or print). Raw depth maps are never uploaded; only a compact summary classification is included in the signed capture receipt.</p>
+    </article>
+
+    <article class="surface-card">
+      <h2>4. Public Transparency Log &amp; OpenTimestamps</h2>
+      <p>To prevent silent alteration or backdating, ProofCam batches anonymous 32-byte SHA-256 hashes of signed receipts into a public append-only RFC 6962 Merkle tree, co-signed by independent witnesses and anchored via OpenTimestamps to the Bitcoin blockchain. No photographs, videos, or plaintext personal profiles are ever written to the Merkle tree or Bitcoin.</p>
+    </article>
+
+    <article class="surface-card">
+      <h2>5. Permanent Account Deletion</h2>
+      <p>You can permanently delete your Proofile at any time inside the ProofCam iOS app under <strong>My Proofile &rarr; Privacy &amp; Account Deletion &rarr; Delete Proofile Permanently</strong>. See our <a href="/delete-account/">Account Deletion Guide</a> for details on what is immediately removed (profile, handle, social links, devices, recovery kits, sessions, and online verification bundles) and the narrow cryptographic properties of anonymous public Merkle hashes and previously shared offline files.</p>
+    </article>
+
+    <article class="surface-card">
+      <h2>6. Tracking, Advertising &amp; Third Parties</h2>
+      <p>ProofCam does not sell personal data, does not run third-party ad trackers, and does not track you across third-party apps or websites. When you voluntarily link an X or Bluesky account, ProofCam queries that provider's official public API solely to verify the public ownership post you submitted.</p>
+    </article>
+
+    <article class="surface-card">
+      <h2>7. Contact</h2>
+      <p>Questions, privacy requests, or data inquiries: visit <a href="/support/">proofcam.me/support/</a> or email <a href="mailto:privacy@proofcam.me">privacy@proofcam.me</a>.</p>
+    </article>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>ProofCam &middot; Open Layer-1 Media Provenance &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; <a href="/support/">Support</a> &middot; <a href="/delete-account/">Delete Account</a> &middot; <a href="/report/">Report Abuse</a></p>
+</footer>
+</body>
+</html>

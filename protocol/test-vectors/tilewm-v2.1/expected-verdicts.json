@@ -1,0 +1,66 @@
+{
+  "instagram.jpg": {
+    "wm_valid": true,
+    "wm_matches_secret": true,
+    "pilot_z": 11.426,
+    "matched_period_px": 101.25,
+    "verdict": "blue_strong_match",
+    "framing_mode": "full_frame"
+  },
+  "screenshot-letterbox.jpg": {
+    "wm_valid": true,
+    "wm_matches_secret": true,
+    "pilot_z": 11.91,
+    "matched_period_px": 109.9,
+    "verdict": "blue_strong_match",
+    "framing_mode": "letterbox_trimmed"
+  },
+  "square-centered.jpg": {
+    "wm_valid": true,
+    "wm_matches_secret": true,
+    "pilot_z": 11.772,
+    "matched_period_px": 112.5,
+    "verdict": "blue_strong_match",
+    "framing_mode": "crop_preset:square_1x1"
+  },
+  "square-off-center.jpg": {
+    "wm_valid": true,
+    "wm_matches_secret": true,
+    "pilot_z": 12.59,
+    "matched_period_px": 112.5,
+    "verdict": "gray_inconclusive",
+    "framing_mode": "framing_unresolved"
+  },
+  "asymmetric.jpg": {
+    "wm_valid": true,
+    "wm_matches_secret": true,
+    "pilot_z": 9.26,
+    "matched_period_px": 112.12,
+    "verdict": "gray_inconclusive",
+    "framing_mode": "framing_unresolved"
+  },
+  "center-replaced.jpg": {
+    "wm_valid": true,
+    "wm_matches_secret": true,
+    "pilot_z": 13.998,
+    "matched_period_px": 112.5,
+    "verdict": "amber_visual_differences",
+    "framing_mode": "full_frame"
+  },
+  "unmarked.jpg": {
+    "wm_valid": false,
+    "wm_matches_secret": false,
+    "pilot_z": 4.541,
+    "matched_period_px": 68.77,
+    "verdict": "unverified",
+    "framing_mode": "n/a"
+  },
+  "other-origin.jpg": {
+    "wm_valid": true,
+    "wm_matches_secret": false,
+    "pilot_z": 13.513,
+    "matched_period_px": 112.5,
+    "verdict": "association_conflict",
+    "framing_mode": "n/a"
+  }
+}

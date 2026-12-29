@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Apple signing & distribution artifacts
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+*.xcarchive
+*.ipa
+
+# Local deployment & runtime state
+.env
+.env.*
+backend/.staging_root_key.pem
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Apple build products
+DerivedData/
+.build/
+xcuserdata/
+
+# Private creator material (NEVER commit user photographs!)
+benchmarks/corpus/user_local/
+private-media/
+local-captures/

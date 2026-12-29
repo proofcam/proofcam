@@ -1,0 +1,55 @@
+name: ProofCam Open L1 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  layer1-tests:
+    name: Protocol, SDK, Backend & Node Suites (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run Node.js L1 SDK, Policy, Passport & Treasury Suites
+        run: |
+          node sdk/test_policy_parity.mjs
+          node sdk/test_sdk.mjs
+          node protocol/verify_vectors_webcrypto.mjs
+          node protocol/test_portable_bundle.mjs
+          node protocol/test_passport_v1_interop.mjs
+          node protocol/test_embedded_passport_v1.mjs
+          node verifier/test_h80_open_source_treasury.mjs
+
+      - name: Run Python Protocol, Backend, Merkle/OTS & Node Suites
+        env:
+          PYTHONPATH: .
+        run: |
+          python3 protocol/test_publishing_set.py
+          python3 protocol/test_embedded_passport_v1.py
+          python3 backend/test_merkle_ots.py
+          python3 backend/test_app_attest.py
+          python3 backend/test_ots_worker.py
+          python3 backend/test_backend_e2e.py
+          python3 backend/test_creator_lifecycle.py
+          python3 backend/test_social_onboarding.py
+          python3 backend/test_h59_account_deletion_and_security.py
+          python3 node/test_witness_node.py
+          python3 node/test_mirror_node.py

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProofCam First Check — Interactive Verification Demo</title>
+<meta name="description" content="Experience real cryptographic photo verification in 10 seconds: exact original, social media recompression, and altered-photo detection — computed live in your browser." />
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="stylesheet" href="/styles/tokens.css" />
+<link rel="stylesheet" href="/demo/demo.css" />
+</head>
+<body>
+<header class="demo-header">
+  <a class="demo-brand" href="/">
+    <img src="/assets/brand/proofcam-mark.svg" alt="" width="30" height="30" />
+    <span>proofcam</span>
+  </a>
+  <div class="demo-header-right">
+    <span class="demo-mode-chip" id="demoModeChip">INTERACTIVE DEMO</span>
+    <a class="demo-exit-link" href="/">Verify your own ↗</a>
+  </div>
+</header>
+
+<main class="demo-shell">
+  <section class="demo-stage-card" id="demoStageCard" data-step="1" data-tone="loading" aria-live="polite">
+    <div class="demo-top-bar">
+      <nav class="step-dots" aria-label="Demo steps">
+        <button class="step-pill active" type="button" id="stepBtn1" data-step-target="1" aria-current="step">1 · Original</button>
+        <button class="step-pill" type="button" id="stepBtn2" data-step-target="2">2 · Shared</button>
+        <button class="step-pill" type="button" id="stepBtn3" data-step-target="3">3 · Edited</button>
+      </nav>
+      <span class="step-counter" id="stepCounter">1 / 3</span>
+    </div>
+
+    <!-- Single-photo frame (Steps 1 & 2) -->
+    <div class="photo-frame" id="singlePhotoFrame">
+      <img id="demoPhotoImg" alt="Interactive demo photograph" />
+      <span class="photo-caption-chip" id="photoCaptionChip">Signed original JPEG</span>
+    </div>
+
+    <!-- Accessible Original / Edited Comparison Slider (Step 3) -->
+    <div class="compare-frame hidden" id="compareFrame">
+      <div class="compare-stage" id="compareStage">
+        <img class="compare-img compare-base" id="compareEditedImg" alt="Edited copy of the demonstration photograph" />
+        <div class="compare-overlay" id="compareOverlay">
+          <img class="compare-img compare-top" id="compareOriginalImg" alt="Original signed demonstration photograph" />
+        </div>
+        <div class="compare-divider" id="compareDivider" aria-hidden="true">
+          <span class="compare-handle">⇄</span>
+        </div>
+        <span class="compare-label compare-label-left">Original</span>
+        <span class="compare-label compare-label-right">Edited</span>
+      </div>
+      <div class="compare-controls">
+        <label class="compare-range-label" for="compareRange">
+          <span>Slide to compare</span>
+          <span class="compare-pct" id="comparePct">50%</span>
+        </label>
+        <div class="compare-range-row">
+          <input
+            class="compare-range"
+            id="compareRange"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label="Compare original signed photograph and edited copy"
+          />
+          <button class="btn-chip" type="button" id="compareResetBtn">50%</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Cryptographic Verdict Banner -->
+    <div class="verdict-banner" id="verdictBanner" data-tone="loading">
+      <div class="verdict-row">
+        <span class="verdict-dot" id="verdictDot" aria-hidden="true">⏳</span>
+        <div class="verdict-copy">
+          <div class="verdict-kicker">INTERACTIVE DEMO · LIVE BROWSER CHECK</div>
+          <h1 class="verdict-title" id="verdictTitle" tabindex="-1">Checking cryptographic signature…</h1>
+          <p class="verdict-desc" id="verdictDesc">Running ProofCam watermark decoding, COSE signature verification, and visual comparison locally in your browser.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Demo Creator Attribution (shown ONLY on Steps 1 & 2; strictly withheld on Step 3!) -->
+    <div class="demo-creator-card hidden" id="demoCreatorCard">
+      <div class="demo-creator-top">
+        <span class="demo-creator-kicker">SYNTHETIC DEMO CREATOR</span>
+        <span class="demo-creator-badge">Isolated sample key</span>
+      </div>
+      <div class="demo-creator-handle" id="demoCreatorHandle">@MayaLin.Demo</div>
+      <p class="demo-creator-note" id="demoCreatorNote">This sample uses an isolated demonstration key that cannot verify real creator photos.</p>
+    </div>
+
+    <!-- Compact What-Changed Callout (Step 2) -->
+    <div class="demo-delta-card hidden" id="demoDeltaCard">
+      <div class="delta-item">
+        <span class="delta-k">File bytes</span>
+        <span class="delta-v" id="deltaBytesVal">Recompressed</span>
+      </div>
+      <div class="delta-item">
+        <span class="delta-k">SHA-256 hash</span>
+        <span class="delta-v" id="deltaShaVal">Changed</span>
+      </div>
+      <div class="delta-item">
+        <span class="delta-k">Visual match</span>
+        <span class="delta-v" id="deltaVisualVal">Strong match</span>
+      </div>
+    </div>
+
+    <!-- Step Actions -->
+    <div class="demo-actions" id="demoActions">
+      <button class="btn-primary" type="button" id="nextStepBtn">See what sharing changes →</button>
+      <button class="btn-primary hidden" type="button" id="retryStepBtn">Try again</button>
+      <div class="final-actions hidden" id="finalActions">
+        <a class="btn-primary" href="/" id="checkOwnPhotoLink">Check your own photo</a>
+        <a class="btn-mint" href="/offline/" id="getOfflineVerifierLink">Get the offline verifier</a>
+      </div>
+    </div>
+
+    <!-- Live Computed Technical Proof Disclosure -->
+    <details class="demo-tech-details" id="demoTechDetails">
+      <summary>Live verification proof (computed in this browser) ▾</summary>
+      <dl class="demo-tech-grid" id="demoTechGrid"></dl>
+    </details>
+  </section>
+
+  <p class="demo-footnote">
+    <strong>AI-generated sample photography. Real verification calculations. No live creator account involved.</strong> Runs ProofCam's real client-side cryptography and visual matching using an isolated synthetic demo key. Zero files are uploaded.
+  </p>
+</main>
+
+<script type="module" src="/demo/demo-app.js"></script>
+</body>
+</html>

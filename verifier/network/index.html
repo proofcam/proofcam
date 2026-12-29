@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Open Network — proofcam</title>
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <a class="brand-link" href="/">
+    <img class="brand-mark" src="/assets/brand/proofcam-mark.svg" alt="" width="36" height="36" />
+    <span>proofcam</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a class="nav-hide-mobile" href="/">Verify</a>
+    <a class="active nav-hide-mobile" href="/network">Open network</a>
+    <a class="nav-cta" href="/creator">Creator Studio ↗</a>
+  </nav>
+</header>
+
+<main class="page-shell">
+  <section class="hero">
+    <span class="hero-sticker sky">OPEN SOURCE · STAGING BETA NETWORK</span>
+    <h1>Help keep ProofCam independently checkable.</h1>
+    <p class="hero-sub">Run a small witness node on your computer. Check that published records stay consistent over time — without ever storing a photograph.</p>
+    <img class="hero-art" src="/assets/illustrations/network-lenses.svg" alt="Interconnected ProofCam witness lenses" width="320" height="150" />
+  </section>
+
+  <section class="section-block" aria-label="Live Proof Stream">
+    <div id="networkProofStream" data-proof-stream="1" data-proof-stream-compact="false" data-proof-stream-explore="false"></div>
+  </section>
+
+  <section class="section-block">
+    <div class="metrics-grid">
+      <article class="metric-card">
+        <div class="metric-label">SIGNED RECORDS</div>
+        <div class="metric-big" id="netTreeSize">—</div>
+        <div class="metric-sub" id="netLogId">Checking live transparency log…</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-label">LATEST CHECKPOINT</div>
+        <div class="metric-big" id="netCheckpointSeq">—</div>
+        <div class="metric-sub" id="netRootHash">Merkle root unavailable</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-label">BITCOIN TIMESTAMPING</div>
+        <div class="metric-big" id="netOtsStatus">—</div>
+        <div class="metric-sub">Anchored via OpenTimestamps</div>
+      </article>
+    </div>
+
+    <div class="steps-grid">
+      <article class="step-card sky">
+        <h3>Witness</h3>
+        <p><strong>Checks published history.</strong> Verifies append-only Merkle proofs and compares checkpoints for split views. <strong>No photos stored.</strong></p>
+      </article>
+      <article class="step-card mint">
+        <h3>Blind mirror</h3>
+        <p><strong>Keeps selected evidence available.</strong> Serves encrypted receipts during primary outages. <strong>No photo bytes stored.</strong></p>
+      </article>
+      <article class="step-card butter">
+        <h3>Passport</h3>
+        <p><strong>Carries evidence offline.</strong> Lets anyone check a photo or video in Airplane Mode without any server. <strong>Stored by the owner.</strong></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="surface-card form-stack">
+      <h2>Run a witness node in 60 seconds</h2>
+      <p class="creator-hint">Outbound-only sync, no cryptocurrency, and a local dashboard at <code>http://127.0.0.1:7440</code>. Currently syncing the ProofCam Staging Beta transparency log.</p>
+      <div class="profile-cta-row">
+        <a class="action-primary" href="#witnessSetupDetails">Run a witness node →</a>
+        <a class="action-secondary" href="/developers/">I'm a developer →</a>
+      </div>
+      <details id="witnessSetupDetails" open>
+        <summary>Quickstart command (macOS &amp; Linux) ▾</summary>
+        <div class="form-stack badge-kit-inner">
+          <pre class="code-box" id="witnessCmdBox">./node/run_witness.sh</pre>
+          <div>
+            <button class="action-secondary" type="button" id="copyWitnessCmdBtn">📋 Copy launcher command</button>
+          </div>
+        </div>
+      </details>
+      <details id="developerNodeDetails">
+        <summary>Docker, blind mirror &amp; privacy notes ▾</summary>
+        <div class="form-stack badge-kit-inner">
+          <pre class="code-box">docker compose -f node/docker-compose.yml up -d</pre>
+          <p class="creator-hint"><strong>What does my node store?</strong> Witnesses store signed checkpoints and receipt commitments. Optional mirrors store signed verification records that may include creator handles and registration times. Private evidence stays encrypted. Neither service stores photos or videos. Mirror operators may observe request timing and network addresses.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span><strong>proofcam</strong> · RFC 6962 Transparency Log + OpenTimestamps</span>
+  <span><a href="/">Verify a photo</a> · <a href="/creator">Proofile Studio</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Support</a></span>
+</footer>
+
+<script type="module" src="/network/network.js"></script>
+<script type="module" src="/proof_stream.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "environment": "staging",
+  "log_id": "proofcam-staging-v1",
+  "log_url": "https://staging.devzane.ai",
+  "fail_closed": true,
+  "notes": "ProofCam Staging public transparency log trust manifest. Public keys only; never contains secrets.",
+  "roots": [
+    {
+      "kid_hex": "70c1eb92ae36b18dc464c2cdf3e380de",
+      "label": "ProofCam Staging Root Key #1 (devzane.ai)",
+      "status": "active",
+      "public_key_sec1_hex": "04336a0d30cc3495c57f534debc9c67ea1e3197404486eebf5dabebcc98bafb9a2442025670dd14a05786dbbd2de73133334f7432fbf63bbcec66be3c067eefbfd"
+    }
+  ]
+}

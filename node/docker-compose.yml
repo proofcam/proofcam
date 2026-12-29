@@ -1,0 +1,91 @@
+# ProofCam Isolated Node Deployment (`node/docker-compose.yml`)
+#
+# Default (`docker compose up -d`):
+#   Starts ONLY the Witness Node (stores zero photos and zero creator receipts).
+#   Dashboard is bound strictly to host loopback: http://127.0.0.1:7440
+#
+# Opt-in Witness + Blind Availability Mirror (`docker compose --profile mirror up -d`):
+#   Adds an isolated Blind Availability Mirror on host loopback: http://127.0.0.1:7445
+#   Ingestion is disabled by default; no public ports are ever exposed.
+
+services:
+  witness:
+    build:
+      context: ..
+      dockerfile: node/Dockerfile
+    image: proofcam-node:local
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    ports:
+      - "127.0.0.1:${PROOFCAM_WITNESS_PORT:-7440}:7440"
+    volumes:
+      - witness_data:/data
+    command:
+      - "--env"
+      - "${PROOFCAM_NODE_ENV:-staging}"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "7440"
+      - "--data-dir"
+      - "/data"
+      - "--mirror-url"
+      - "${PROOFCAM_INTERNAL_MIRROR_URL:-}"
+      - "--mirror-display-url"
+      - "${PROOFCAM_DISPLAY_MIRROR_URL:-}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7440/readyz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  mirror:
+    profiles:
+      - mirror
+    build:
+      context: ..
+      dockerfile: node/Dockerfile
+    image: proofcam-node:local
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    ports:
+      - "127.0.0.1:${PROOFCAM_MIRROR_PORT:-7445}:7445"
+    volumes:
+      - mirror_data:/data
+    entrypoint: ["python", "-m", "node.proofcam_mirror"]
+    command:
+      - "--env"
+      - "${PROOFCAM_NODE_ENV:-staging}"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "7445"
+      - "--data-dir"
+      - "/data"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7445/readyz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  witness_data:
+    name: ${COMPOSE_PROJECT_NAME:-proofcam_node}_witness_${PROOFCAM_NODE_ENV:-staging}
+  mirror_data:
+    name: ${COMPOSE_PROJECT_NAME:-proofcam_node}_mirror_${PROOFCAM_NODE_ENV:-staging}

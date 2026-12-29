@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Proofile Studio — proofcam</title>
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <a class="brand-link" href="/">
+    <img class="brand-mark" src="/assets/brand/proofcam-mark.svg" alt="" width="36" height="36" />
+    <span>proofcam</span>
+    <span class="beta-chip">BETA</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a class="nav-hide-mobile" href="/">Verify</a>
+    <a class="nav-hide-mobile" href="/network">Open network</a>
+    <a class="nav-cta" href="/creator">Proofile Studio</a>
+  </nav>
+</header>
+
+<main class="page-shell">
+  <section class="hero studio-hero">
+    <span class="hero-sticker pink">PROOFILE STUDIO · PASSWORDLESS</span>
+    <h1>Your work. Your name.</h1>
+    <p class="hero-sub">Set up your ProofCam Proofile or manage one you already have — right from your phone.</p>
+  </section>
+
+  <!-- Authenticated Proofile Studio Dashboard (unlocked via HttpOnly proofcam_studio cookie) -->
+  <section class="section-block hidden" id="studioAuthedSection" aria-live="polite">
+    <div class="surface-card form-stack">
+      <div class="film-header">
+        <div>
+          <div class="creator-hdr">SIGNED IN WITH HARDWARE KEY</div>
+          <h2 id="studioHandleHeading">@handle</h2>
+          <p class="creator-hint" id="studioDisplaySub"></p>
+          <div class="profile-verified-accounts" id="studioHeaderVerifiedBadges"></div>
+        </div>
+        <button class="action-secondary" type="button" id="studioLogoutBtn">Sign out</button>
+      </div>
+
+      <div class="studio-grid">
+        <div class="step-card mint">
+          <h3>Public Proofile Page</h3>
+          <p>Opt-in public Proofile at <strong id="studioProfilePathLabel">proofcam.me/@handle</strong>. Off by default. Never lists your photos, capture counts, or device keys.</p>
+          <label class="toggle-row" for="studioPublicToggle">
+            <input type="checkbox" id="studioPublicToggle" />
+            <span>Enable public Proofile page</span>
+          </label>
+          <p class="creator-hint">Public Proofiles remain non-indexable (<code>noindex</code>) by search engines during beta.</p>
+          <div class="profile-cta-row">
+            <button class="action-primary" type="button" id="saveVisibilityBtn">Save visibility</button>
+            <button class="action-secondary hidden" type="button" id="copyPublicProfileLinkBtn">Copy Proofile link</button>
+            <a class="action-secondary hidden" id="openPublicProfileLink" href="/">Open public Proofile ↗</a>
+          </div>
+          <div class="link-feedback info hidden" id="studioVisibilityFeedback" role="status" aria-live="polite"></div>
+          <div class="link-feedback hidden" id="studioLogoutFeedback" role="alert"></div>
+
+          <!-- H23.1 Live Public Proofile Preview Card (private preview before publishing!) -->
+          <div class="studio-preview-card" id="studioLivePreviewCard" aria-label="Live public Proofile preview">
+            <div class="studio-preview-top">
+              <span class="studio-preview-pill" id="studioPreviewStatusPill">PRIVATE PREVIEW</span>
+              <span class="creator-hint" id="studioPreviewUrlHint">proofcam.me/@handle</span>
+            </div>
+            <div class="studio-preview-handle" id="studioPreviewHandle">@handle</div>
+            <div class="studio-preview-name" id="studioPreviewDisplayName"></div>
+            <div class="studio-preview-badges" id="studioPreviewBadges"></div>
+            <div class="studio-preview-cta">Check photos &amp; videos at proofcam.me ↗</div>
+          </div>
+
+          <!-- H32.1 / H49.1 Collectible ProofCam Proofile Card Generator (published Proofiles only!) -->
+          <div class="creator-card-studio" id="studioCreatorCardSection" aria-label="Your ProofCam Proofile Card">
+            <div class="film-header">
+              <h4>Your Proofile Card</h4>
+              <span class="film-meta">LOCAL QR · ZERO TRACKING</span>
+            </div>
+            <p class="creator-hint" id="creatorCardGateNote">Enable your public Proofile above to generate a personalized, scannable Proofile Card with a proofcam.me CTA for Stories, X, and print.</p>
+            <div class="creator-card-controls hidden" id="creatorCardControls">
+              <div class="mode-tabs three-col" role="tablist" aria-label="Creator Card edition">
+                <button class="mode-tab active" type="button" role="tab" id="cardEditionButter" data-card-edition="butter" aria-selected="true">Butter</button>
+                <button class="mode-tab" type="button" role="tab" id="cardEditionMidnight" data-card-edition="midnight" aria-selected="false">Midnight</button>
+                <button class="mode-tab" type="button" role="tab" id="cardEditionRaspberry" data-card-edition="raspberry" aria-selected="false">Raspberry</button>
+              </div>
+              <div class="mode-tabs three-col" role="tablist" aria-label="Creator Card format">
+                <button class="mode-tab active" type="button" role="tab" id="cardFormatStory" data-card-format="story" aria-selected="true">Story 9:16</button>
+                <button class="mode-tab" type="button" role="tab" id="cardFormatSquare" data-card-format="square" aria-selected="false">Square</button>
+                <button class="mode-tab" type="button" role="tab" id="cardFormatPortrait" data-card-format="portrait" aria-selected="false">Portrait</button>
+              </div>
+              <div class="creator-card-preview-wrap">
+                <canvas class="creator-card-canvas" id="creatorCardCanvas" aria-label="Personalized ProofCam Creator Card preview"></canvas>
+              </div>
+              <div class="profile-cta-row">
+                <button class="action-primary" type="button" id="shareCreatorCardBtn">Share my card ↗</button>
+                <button class="action-secondary" type="button" id="downloadCreatorCardPngBtn">Download PNG</button>
+              </div>
+              <details class="creator-card-more">
+                <summary>More formats ▾</summary>
+                <div class="profile-cta-row">
+                  <button class="action-secondary" type="button" id="downloadCreatorCardSvgBtn">⬇ Download Vector SVG</button>
+                </div>
+                <p class="creator-hint">A static card is shareable artwork. Your live profile and individual signed captures remain authoritative. Downloaded cards cannot be recalled if you later turn off your public profile.</p>
+              </details>
+              <div class="link-feedback info hidden" id="creatorCardFeedback" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card white">
+          <h3>Enrolled iPhones &amp; Security</h3>
+          <p id="studioRecoverySummary" class="creator-hint"></p>
+          <div class="form-stack" id="studioDevicesList"></div>
+          <details>
+            <summary>Recent security activity ▾</summary>
+            <div class="form-stack" id="studioEventsList"></div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Connected Social Accounts (X / Twitter & Bluesky) for Signed-In Creators (H15.7) -->
+      <div class="step-card sky form-stack" id="studioSocialLinkCard">
+        <div class="film-header">
+          <h3>Connected Social Accounts</h3>
+          <span class="film-meta">X / TWITTER &amp; BLUESKY</span>
+        </div>
+        <p class="creator-hint">Confirm ownership of your X or Bluesky account with a quick verification post to display a confirmed social badge and link on your public profile.</p>
+        <div class="form-stack" id="studioLinkedAccountsList"></div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Connect a social account">
+          <button class="mode-tab active" type="button" role="tab" id="tabStudioLinkX" aria-selected="true">X / Twitter</button>
+          <button class="mode-tab" type="button" role="tab" id="tabStudioLinkBluesky" aria-selected="false">Bluesky</button>
+        </div>
+
+        <div class="link-feedback hidden" id="studioLinkProviderNotice" role="status" aria-live="polite"></div>
+        <label for="studioLinkUsername" id="studioLinkUsernameLabel">Your X username</label>
+        <input id="studioLinkUsername" class="text-input" type="text" placeholder="@yourname" autocomplete="off" />
+        <button class="action-primary" type="button" id="startStudioLinkBtn">Get verification post</button>
+
+        <div class="link-feedback info hidden" id="studioLinkBox" role="status" aria-live="polite"></div>
+
+        <div class="form-stack hidden" id="studioLinkCompleteBlock">
+          <div class="profile-cta-row">
+            <button class="action-secondary" type="button" id="copyStudioLinkPostBtn">Copy post</button>
+            <a class="action-secondary" id="openStudioLinkIntent" href="https://x.com" target="_blank" rel="noopener noreferrer">Open X to post ↗</a>
+            <button class="action-secondary" type="button" id="cancelStudioLinkBtn">Cancel</button>
+          </div>
+          <label for="studioLinkPostUrl" id="studioLinkPostUrlLabel">Paste your published post link</label>
+          <input id="studioLinkPostUrl" class="text-input" type="url" inputmode="url" placeholder="https://x.com/yourname/status/..." autocomplete="off" />
+          <button class="action-primary" type="button" id="completeStudioLinkBtn">Confirm account</button>
+          <div class="link-feedback hidden" id="studioLinkCompleteError" role="alert" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block studio-unauthed-shell" id="studioUnauthedSection">
+    <div class="studio-path-tabs" role="tablist" aria-label="Choose your Creator Studio path">
+      <button class="studio-path-tab active" type="button" role="tab" id="tabPathNew" aria-selected="true" aria-controls="studioNewCreatorPanel">I'm new here</button>
+      <button class="studio-path-tab" type="button" role="tab" id="tabPathReturning" aria-selected="false" aria-controls="studioReturningPanel">I have ProofCam</button>
+    </div>
+
+    <!-- First-Time Creator Onboarding Panel (Step 1 -> Step 2 -> Step 3) -->
+    <div id="studioNewCreatorPanel" class="form-stack" role="tabpanel" aria-labelledby="tabPathNew">
+      <ol class="studio-journey-steps" aria-label="Creator setup steps">
+        <li class="studio-journey-step active" id="journeyStep1">
+          <span class="studio-step-num" aria-hidden="true">1</span>
+          <span>Confirm account</span>
+        </li>
+        <li class="studio-journey-step" id="journeyStep2">
+          <span class="studio-step-num" aria-hidden="true">2</span>
+          <span>Connect iPhone</span>
+        </li>
+        <li class="studio-journey-step" id="journeyStep3">
+          <span class="studio-step-num" aria-hidden="true">3</span>
+          <span>Ready</span>
+        </li>
+      </ol>
+
+      <article class="surface-card form-stack studio-onboard-card">
+        <h2>Let's claim your handle.</h2>
+        <p class="creator-hint">Confirm X, Bluesky, or your website with a quick verification post — no password required.</p>
+        <div class="studio-beta-note">
+          <strong>iPhone beta note:</strong> You'll need the ProofCam beta app (TestFlight) on iPhone to enter your private invite and finish setup.
+        </div>
+
+        <div class="mode-tabs three-col" role="tablist" aria-label="Onboarding verification method">
+          <button class="mode-tab active" type="button" role="tab" id="tabOnboardX" aria-selected="true">X / Twitter</button>
+          <button class="mode-tab" type="button" role="tab" id="tabOnboardBluesky" aria-selected="false">Bluesky</button>
+          <button class="mode-tab" type="button" role="tab" id="tabOnboardDns" aria-selected="false">Website DNS</button>
+        </div>
+
+        <!-- Social Onboarding Panel (X / Bluesky) -->
+        <div id="socialOnboardPanel" class="form-stack">
+          <div class="link-feedback hidden" id="socialProviderNotice" role="status" aria-live="polite"></div>
+          <div id="socialInputStepWrap" class="form-stack">
+            <div class="studio-inline-fields three-col">
+              <div class="form-stack">
+                <label for="socialUsername" id="socialUsernameLabel">Your X username</label>
+                <input id="socialUsername" class="text-input" type="text" placeholder="@yourname" autocomplete="off" />
+              </div>
+              <div class="form-stack">
+                <label for="socialRequestedHandle">Proofile @handle (optional)</label>
+                <input id="socialRequestedHandle" class="text-input" type="text" placeholder="@yourname (auto)" autocomplete="off" />
+              </div>
+              <div class="form-stack">
+                <label for="socialDisplayName">Display name (optional)</label>
+                <input id="socialDisplayName" class="text-input" type="text" placeholder="Your Name" autocomplete="off" />
+              </div>
+            </div>
+            <div class="link-feedback info hidden" id="socialHandleStatus" role="status" aria-live="polite"></div>
+            <div class="profile-cta-row hidden" id="socialHandleSuggestions"></div>
+            <button class="action-primary" type="button" id="startSocialBtn">Get my verification post →</button>
+            <p class="creator-hint">No password. No account access. Proofile handles are globally unique across platforms — if your handle is already claimed elsewhere, pick any available @handle and your confirmed social account still links to it.</p>
+          </div>
+
+          <div class="link-feedback info hidden" id="socialChallengeBox" role="status" aria-live="polite"></div>
+
+          <div class="form-stack hidden studio-step-transition" id="socialCompleteBlock">
+            <div class="profile-cta-row">
+              <button class="action-secondary" type="button" id="copySocialPostBtn">Copy post</button>
+              <a class="action-secondary" id="openSocialIntentLink" href="https://x.com" target="_blank" rel="noopener noreferrer">Open X to post ↗</a>
+              <button class="action-secondary" type="button" id="cancelSocialBtn">← Change handle</button>
+            </div>
+            <label for="socialPostUrlInput" id="socialPostUrlLabel">Paste your published post link</label>
+            <input id="socialPostUrlInput" class="text-input" type="url" inputmode="url" placeholder="https://x.com/yourname/status/..." autocomplete="off" />
+            <button class="action-primary" type="button" id="completeSocialBtn">Verify post &amp; get iPhone setup code</button>
+            <div class="link-feedback hidden" id="socialCompleteError" role="alert" aria-live="polite"></div>
+          </div>
+
+          <div class="profile-cta-row hidden" id="socialInviteActions">
+            <button class="action-primary" type="button" id="copySocialInviteBtn">Copy iPhone setup code</button>
+            <a class="action-secondary" id="openProofCamAppAfterInviteBtn" href="proofcam://open">Open ProofCam App →</a>
+            <button class="action-secondary hidden" type="button" id="resumeSocialInviteBtn">Get a fresh code</button>
+            <button class="action-secondary" type="button" id="socialSignInAfterEnrollBtn">I've connected my iPhone — sign in</button>
+          </div>
+        </div>
+
+        <!-- Website DNS TXT Panel -->
+        <div id="dnsOnboardPanel" class="form-stack hidden">
+          <label for="dnsHandle">Desired handle</label>
+          <input id="dnsHandle" class="text-input" type="text" placeholder="@yourname" autocomplete="off" />
+          <label for="dnsDisplayName">Display name</label>
+          <input id="dnsDisplayName" class="text-input" type="text" placeholder="Your Name" autocomplete="off" />
+          <label for="dnsDomain">Your domain</label>
+          <input id="dnsDomain" class="text-input" type="text" placeholder="yourdomain.com" autocomplete="off" />
+          <button class="action-primary" type="button" id="startDnsBtn">Generate DNS TXT challenge</button>
+          <div class="link-feedback info hidden" id="dnsChallengeBox" role="status" aria-live="polite"></div>
+          <button class="action-secondary hidden" type="button" id="completeDnsBtn">I added the TXT record — Verify now</button>
+          <div class="link-feedback hidden" id="dnsCompleteError" role="alert" aria-live="polite"></div>
+          <div class="profile-cta-row hidden" id="dnsInviteActions">
+            <button class="action-primary" type="button" id="copyDnsInviteBtn">Copy iPhone setup code</button>
+            <button class="action-secondary" type="button" id="dnsSignInAfterEnrollBtn">I've connected my iPhone — sign in</button>
+          </div>
+        </div>
+
+        <p class="creator-hint">Already have an iPhone setup code? Open ProofCam on your iPhone → <strong>Connect this iPhone</strong>.</p>
+      </article>
+    </div>
+
+    <!-- Returning Member Passwordless Sign-In Panel -->
+    <div id="studioReturningPanel" class="form-stack hidden" role="tabpanel" aria-labelledby="tabPathReturning">
+      <article class="surface-card form-stack">
+        <h2>Welcome back.</h2>
+        <p class="creator-hint">Approve this browser directly from your iPhone — stay right on your phone or scan from another device. No password needed.</p>
+        <button class="action-primary" type="button" id="startStudioLoginBtn">Sign in with ProofCam ↗</button>
+
+        <div class="link-feedback info hidden" id="studioLoginBox" role="status" aria-live="polite"></div>
+        <div class="profile-cta-row hidden" id="studioPairingActions">
+          <a class="action-primary hidden" id="openProofCamSignInBtn" href="proofcam://open">Open ProofCam App →</a>
+          <button class="action-secondary" type="button" id="copyPairingCodeBtn">Copy sign-in code</button>
+          <button class="action-secondary" type="button" id="cancelStudioLoginBtn">Cancel</button>
+        </div>
+
+        <ol class="studio-returning-steps">
+          <li><strong>On this iPhone:</strong> tap <strong>Open ProofCam App →</strong> (or tap <strong>Copy sign-in code</strong> and open ProofCam → your <strong>@handle</strong> → <strong>Sign in to Proofile Studio</strong>).</li>
+          <li><strong>On another device:</strong> open ProofCam on your iPhone → your <strong>@handle</strong> → <strong>Sign in to Proofile Studio</strong> and scan the QR code.</li>
+          <li>Match the confirmation words and approve with Face ID, then return to this browser tab.</li>
+        </ol>
+        <p class="studio-safety-note">Only approve sign-ins you personally started. Never send someone your sign-in code. Need to set up a new Proofile first? Switch to <strong>I'm new here</strong>.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="film-section" aria-label="Creator quickstart film: Snap. Sign. Own Your Credit.">
+    <div class="film-card">
+      <div class="film-header">
+        <h2>Snap. Sign. Own Your Credit.</h2>
+        <span class="film-meta">30 SEC · CREATOR QUICKSTART · WITH SOUND</span>
+      </div>
+      <p class="creator-hint">Adjust lighting and vignette, add your locked @handle watermark or keep the frame clean, and save or share signed originals in one tap.</p>
+      <video class="film-player" controls playsinline preload="none" width="1280" height="720" poster="/assets/videos/tutorial-creator-poster.png?v=h43">
+        <source src="/assets/videos/tutorial-creator.webm?v=h43" type="video/webm" />
+        <source src="/assets/videos/tutorial-creator.mp4?v=h43" type="video/mp4" />
+        <track kind="captions" srclang="en" label="English" src="/assets/videos/tutorial-creator.en.vtt?v=h43" default />
+      </video>
+      <details class="film-transcript">
+        <summary>Read tutorial transcript ▾</summary>
+        <p>“Your work deserves your name. Open the camera. Catch the moment. Make it yours. Add your creator handle. Choose your format. Keep the proof inside your file. Share your work. Keep your credit connected. Snap. Sign. Own your credit.”</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="surface-card form-stack" id="creatorBadgeKit">
+      <details>
+        <summary>Website badges &amp; downloads ▾</summary>
+        <div class="form-stack badge-kit-inner">
+          <div class="film-header">
+            <h2>Website badges &amp; downloads</h2>
+            <span class="film-meta">ZERO TRACKING · STATIC ASSETS</span>
+          </div>
+          <p class="creator-hint">Download static artwork for your website, portfolio, or link-in-bio page. Badges are self-hosted and never phone home — live verification always happens privately on proofcam.me.</p>
+
+          <div class="mode-tabs three-col" role="tablist" aria-label="Badge theme">
+            <button class="mode-tab active" type="button" role="tab" id="badgeThemeButter" data-badge-theme="butter" aria-selected="true">Butter</button>
+            <button class="mode-tab" type="button" role="tab" id="badgeThemeMidnight" data-badge-theme="midnight" aria-selected="false">Midnight</button>
+            <button class="mode-tab" type="button" role="tab" id="badgeThemeFrosted" data-badge-theme="frosted" aria-selected="false">Frosted</button>
+          </div>
+
+          <div class="badge-preview-stage" id="badgePreviewStage" aria-label="Non-interactive preview of downloadable badge artwork">
+            <span class="badge-preview-kicker">ARTWORK PREVIEW</span>
+            <div class="badge-gallery">
+              <span class="creator-badge-preview butter" id="badgeLivePreview" aria-hidden="true">📷 Check my work on ProofCam ↗</span>
+            </div>
+            <span class="badge-preview-caption">Static image preview — download the files below to add this badge to your own site.</span>
+          </div>
+
+          <div class="profile-cta-row">
+            <button class="action-primary" type="button" id="downloadBadgePngBtn">⬇ Download PNG (2×)</button>
+            <button class="action-secondary" type="button" id="downloadBadgeSvgBtn">⬇ Download SVG</button>
+          </div>
+
+          <details class="badge-embed-disclosure" id="badgeEmbedDisclosure">
+            <summary>Embed on my website ▾</summary>
+            <div class="form-stack badge-embed-body">
+              <p class="creator-hint" id="badgeEmbedDestinationHint">Sign in and enable your public profile above to copy a personalized HTML badge linking directly to your <code>proofcam.me/@handle</code> page.</p>
+              <div class="profile-cta-row">
+                <button class="action-secondary" type="button" id="copyBadgeHtmlBtn" disabled>📋 Copy HTML Snippet</button>
+                <a class="action-secondary hidden" id="badgeOpenPublicProfileLink" href="/">Open my public profile ↗</a>
+              </div>
+              <div class="link-feedback info hidden" id="badgeCopyFeedback" role="status" aria-live="polite"></div>
+            </div>
+          </details>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span><strong>proofcam</strong> · Zero-media creator identity (no cloud photo gallery)</span>
+  <span><a href="/">Verify a photo</a> · <a href="/network">Open network</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Support</a> · <a href="/delete-account/">Delete Account</a></span>
+</footer>
+
+<script type="module" src="/creator/studio.js"></script>
+</body>
+</html>

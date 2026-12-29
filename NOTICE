@@ -1,0 +1,22 @@
+ProofCam Open Layer 1 Media Provenance
+Copyright 2026 ProofCam Contributors
+
+This repository is distributed under the following clear licensing matrix:
+
+1. Software & Reference Implementations (Apache-2.0):
+   All source code, libraries, SDKs, verifiers, backend reference code,
+   witness/mirror nodes, Swift `ProofCamCore` package, and test suites are
+   licensed under the Apache License, Version 2.0 (see `LICENSE`).
+
+2. Protocol Specifications (CC BY 4.0):
+   Protocol specification documents under `protocol/*.md` are licensed under
+   Creative Commons Attribution 4.0 International (see `LICENSES/CC-BY-4.0.txt`).
+
+3. Trademarks & Brand Assets (Reserved):
+   The names "ProofCam" and "Proofile", the ProofCam logo mark, and the domain
+   `proofcam.me` are not granted under Apache-2.0 or CC BY 4.0. See `TRADEMARK.md`
+   for permitted community and compatibility usage.
+
+4. Consumer iOS UI Shell & Campaign Media (Not Included):
+   The native consumer iOS UI shell (`ProofCamApp`) and promotional campaign
+   films are maintained separately and are not part of this Apache-2.0 export.

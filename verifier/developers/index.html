@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Build on ProofCam — Source-Available L1 Developer Preview</title>
+<meta name="description" content="Use ProofCam as your Layer-1 cryptographic media provenance engine. Verify photos, videos, and offline Passports locally in your own L2 app with zero uploads." />
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="stylesheet" href="/styles/tokens.css" />
+<link rel="stylesheet" href="/developers/developers.css" />
+</head>
+<body>
+<header class="dev-header">
+  <a class="dev-brand" href="/">
+    <img src="/assets/brand/proofcam-mark.svg" alt="" width="34" height="34" />
+    <span>proofcam</span>
+    <span class="dev-beta-chip">DEV BETA</span>
+  </a>
+  <nav class="dev-nav" aria-label="Primary">
+    <a href="/">Verify</a>
+    <a href="/demo/">Demo</a>
+    <a href="/offline/">Offline App</a>
+    <a href="/network">Network</a>
+    <a class="dev-nav-cta" href="/creator">Creator Studio ↗</a>
+  </nav>
+</header>
+
+<main class="dev-shell">
+  <section class="dev-hero">
+    <span class="dev-hero-pill">DEVELOPER TOOLS · L1 PROVENANCE SDK</span>
+    <h1>Build on ProofCam.</h1>
+    <p class="dev-hero-sub">Add photo and video verification to your app. Check signed evidence locally with zero media uploads — even offline.</p>
+    <div class="dev-hero-actions">
+      <button class="btn-primary" type="button" id="heroRunLiveBtn">Run a live example →</button>
+      <a class="btn-secondary" href="#verdict-reference">Verdict &amp; policy reference ↓</a>
+    </div>
+  </section>
+
+  <!-- Signature Film Candy Developer Workbench (visible in first desktop viewport!) -->
+  <section class="workbench-card" id="workbench" aria-label="Interactive ProofCam SDK workbench">
+    <div class="workbench-tabs" role="tablist" aria-label="SDK quickstart guides">
+      <button class="wb-tab active" type="button" role="tab" id="tab-photo" data-tab="photo" aria-selected="true" aria-controls="panel-code">Photo</button>
+      <button class="wb-tab" type="button" role="tab" id="tab-passport" data-tab="passport" aria-selected="false" aria-controls="panel-code">Passport</button>
+      <button class="wb-tab" type="button" role="tab" id="tab-video" data-tab="video" aria-selected="false" aria-controls="panel-code">Video</button>
+      <button class="wb-tab" type="button" role="tab" id="tab-node" data-tab="node" aria-selected="false" aria-controls="panel-code">Run a node</button>
+    </div>
+
+    <div class="workbench-grid">
+      <!-- Live SDK Execution Panel (ordered first on mobile so users can run immediately!) -->
+      <div class="live-runner-col">
+        <div class="fixture-disclosure">
+          <span class="fixture-pill">SYNTHETIC DEMO</span>
+          <p>This example uses publicly available test evidence and an isolated demonstration signing key. Real verifier trust roots are unchanged.</p>
+        </div>
+
+        <div class="sample-picker" role="group" aria-label="Choose synthetic demo sample">
+          <button class="sample-btn active" type="button" id="sampleOrigBtn" data-sample="original" aria-pressed="true">1 · Original</button>
+          <button class="sample-btn" type="button" id="sampleSocialBtn" data-sample="social" aria-pressed="false">2 · Shared</button>
+          <button class="sample-btn" type="button" id="sampleAlteredBtn" data-sample="altered" aria-pressed="false">3 · Edited</button>
+        </div>
+
+        <div class="live-result-card" id="liveResultCard" data-tone="idle" aria-live="polite">
+          <div class="live-result-top">
+            <div class="live-thumb-box">
+              <img id="liveSampleImg" alt="Synthetic demonstration sample photograph" />
+            </div>
+            <div class="live-summary">
+              <div class="live-stage" id="liveStageText">Ready to run ProofCamL1Client</div>
+              <div class="live-verdict-title" id="liveVerdictTitle">Tap Run to execute the live SDK</div>
+              <dl class="live-kv" id="liveKvList">
+                <dt>SDK entry</dt><dd><code>/sdk/index.mjs</code></dd>
+                <dt>Method</dt><dd><code>verifyPhotoPixels()</code></dd>
+                <dt>Transport</dt><dd>Isolated demo fixture</dd>
+              </dl>
+            </div>
+          </div>
+
+          <div class="live-actions">
+            <button class="btn-primary btn-compact" type="button" id="runSdkBtn">Run live SDK check ↻</button>
+          </div>
+          <div class="live-honesty-line">Real SDK execution · Synthetic evidence · Local processing</div>
+
+          <details class="live-json-drawer" id="liveJsonDrawer">
+            <summary>Selected SDK result fields ▾</summary>
+            <pre class="json-pre" id="liveJsonOutput">{}</pre>
+          </details>
+        </div>
+      </div>
+
+      <!-- Midnight Code Workbench Column -->
+      <div class="code-col" id="panel-code" role="tabpanel" aria-labelledby="tab-photo">
+        <div class="code-hdr">
+          <div>
+            <span class="runtime-badge" id="snippetRuntimeBadge">BROWSER · NODE.JS</span>
+            <h2 id="snippetTitle">Verify a photograph locally</h2>
+          </div>
+          <button class="btn-copy" type="button" id="copySnippetBtn">Copy code</button>
+        </div>
+        <p class="code-summary" id="snippetSummary"></p>
+        <div class="mint-callout hidden" id="snippetCallout"></div>
+        <div class="code-scroll-wrap">
+          <pre class="code-block"><code id="snippetCode"></code></pre>
+        </div>
+        <div class="secondary-snippet hidden" id="snippetSecondaryWrap">
+          <div class="secondary-hdr">
+            <span class="runtime-badge" id="snippetSecondaryLabel">ALTERNATIVE</span>
+            <button class="btn-copy" type="button" id="copySecondaryBtn">Copy code</button>
+          </div>
+          <div class="code-scroll-wrap">
+            <pre class="code-block"><code id="snippetSecondaryCode"></code></pre>
+          </div>
+        </div>
+        <details class="setup-details" id="snippetSetupDetails">
+          <summary>Setup requirements ▾</summary>
+          <ul class="setup-list" id="snippetSetupList"></ul>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- L1 -> L2 Architecture Section -->
+  <section class="dev-section" aria-label="Layer 1 to Layer 2 architecture">
+    <div class="section-head">
+      <h2>Layer-1 proof. Your Layer-2 product.</h2>
+      <p>ProofCam handles hardware attestation, watermarking, cryptographic receipts, and transparency auditing so your app stays focused on its own experience.</p>
+    </div>
+    <div class="arch-grid">
+      <article class="arch-card sky">
+        <span class="arch-num">L1 · CAPTURE</span>
+        <h3>Signed at the shutter</h3>
+        <p>Hardware Secure Enclave signatures, Apple App Attest assertions, calibrated depth evidence, invisible TileWM v2.1 watermarks, and RFC 6962 transparency logs.</p>
+      </article>
+      <article class="arch-card mint">
+        <span class="arch-num">L1 · SDK &amp; POLICY</span>
+        <h3>Deterministic local verification</h3>
+        <p><code>ProofCamL1Client</code> checks COSE signatures, multi-scale visual descriptors, video timelines, and offline Passports directly on the user's device.</p>
+      </article>
+      <article class="arch-card butter">
+        <span class="arch-num">L2 · YOUR APP</span>
+        <h3>Build anything on top</h3>
+        <p>Marketplaces, creator platforms, newsrooms, messaging clients, and archival vaults — consuming one honest structured verdict schema.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Verdict & Attribution Policy Reference -->
+  <section class="dev-section" id="verdict-reference" aria-label="Verdict and attribution policy reference">
+    <div class="section-head">
+      <h2>Verdict &amp; attribution policy</h2>
+      <p>Media integrity, creator attribution, physical capture depth, live device status, and external timestamps are independent findings — never collapsed into one misleading badge.</p>
+    </div>
+    <div class="verdict-cards">
+      <article class="v-card exact">
+        <div class="v-card-head">
+          <span class="v-pill">🟢 Exact</span>
+          <code>green_exact_file_verified · green_exact_video_verified</code>
+        </div>
+        <p>Candidate bytes match the signed SHA-256 digest byte-for-byte. Creator attribution permitted (and video audio covered if present).</p>
+      </article>
+      <article class="v-card match">
+        <div class="v-card-head">
+          <span class="v-pill">🔵 Visual Match</span>
+          <code>blue_strong_match · blue_strong_video_match · blue_partial_video_match</code>
+        </div>
+        <p>Re-encoded social copies, screenshots, signed crops, or trimmed clips matching visual evidence. Creator attribution permitted; video audio unverified.</p>
+      </article>
+      <article class="v-card match">
+        <div class="v-card-head">
+          <span class="v-pill">🔵 Ambiguous Alignment</span>
+          <code>blue_ambiguous_video_match</code>
+        </div>
+        <p>Sampled frames visually resemble the signed recording, but repetitive motion prevented pinning a unique time range. Present as visual similarity.</p>
+      </article>
+      <article class="v-card warning">
+        <div class="v-card-head">
+          <span class="v-pill">🟠 Differences</span>
+          <code>amber_visual_differences · amber_video_visual_differences</code>
+        </div>
+        <p>Material edits, center tampering, or video splices detected. <strong>Creator attribution MUST be withheld.</strong></p>
+      </article>
+      <article class="v-card neutral">
+        <div class="v-card-head">
+          <span class="v-pill">⚪ Inconclusive / None</span>
+          <code>gray_inconclusive · gray_video_inconclusive · gray_no_record</code>
+        </div>
+        <p>Heavy cropping, 1-second re-encoded clip, or no ProofCam signature present. Does not prove media is fake. <strong>Creator attribution withheld.</strong></p>
+      </article>
+      <article class="v-card danger">
+        <div class="v-card-head">
+          <span class="v-pill">🔴 Association Conflict</span>
+          <code>conflict_association</code>
+        </div>
+        <p>Supplied link or Passport belongs to a different capture than the media's embedded watermark. <strong>Fail closed; attribution withheld.</strong></p>
+      </article>
+    </div>
+    <p class="verdict-errors-note"><strong>Verification errors (thrown exceptions):</strong> Untrusted or unprovisioned service roots, corrupted COSE signatures, malformed Passports, and failed transparency proofs throw explicit SDK errors rather than returning a verdict — always handle exceptions fail-closed.</p>
+  </section>
+</main>
+
+<footer class="dev-footer">
+  <span><strong>proofcam</strong> · Source-available developer preview · Layer-1 cryptographic media provenance</span>
+  <span><a href="/">Verify</a> · <a href="/demo/">Demo</a> · <a href="/offline/">Offline App</a> · <a href="/network">Open network</a> · <a href="/creator">Proofile Studio</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Support</a></span>
+</footer>
+
+<script type="module" src="/developers/developers.js"></script>
+</body>
+</html>

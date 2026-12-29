@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150" fill="none" role="img" aria-label="Interconnected ProofCam witness lenses">
+  <!-- Connecting witness lines -->
+  <path d="M68 82 L160 44 L252 82 L160 118 Z" stroke="#201C32" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+  <path d="M68 82 L252 82" stroke="#201C32" stroke-width="2.5" stroke-dasharray="4 6"/>
+  <!-- Left witness lens (Mint) -->
+  <circle cx="71" cy="85" r="24" fill="#201C32"/>
+  <circle cx="68" cy="82" r="24" fill="#A6E9D5" stroke="#201C32" stroke-width="3"/>
+  <circle cx="68" cy="82" r="11" fill="#FFFFFF" stroke="#201C32" stroke-width="2.5"/>
+  <path d="M63 82 L66.5 85.5 L74 78" stroke="#106447" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Top center main log lens (Butter + Violet) -->
+  <circle cx="163" cy="47" r="29" fill="#201C32"/>
+  <circle cx="160" cy="44" r="29" fill="#FFD84A" stroke="#201C32" stroke-width="3"/>
+  <circle cx="160" cy="44" r="15" fill="#5037CF" stroke="#201C32" stroke-width="2.8"/>
+  <circle cx="155" cy="39" r="3.5" fill="#FFFFFF"/>
+  <!-- Right witness lens (Sky) -->
+  <circle cx="255" cy="85" r="24" fill="#201C32"/>
+  <circle cx="252" cy="82" r="24" fill="#B5CDFF" stroke="#201C32" stroke-width="3"/>
+  <circle cx="252" cy="82" r="11" fill="#FFFFFF" stroke="#201C32" stroke-width="2.5"/>
+  <path d="M247 82 L250.5 85.5 L258 78" stroke="#254BA9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bottom witness lens (Raspberry) -->
+  <circle cx="163" cy="121" r="21" fill="#201C32"/>
+  <circle cx="160" cy="118" r="21" fill="#FA95C9" stroke="#201C32" stroke-width="3"/>
+  <circle cx="160" cy="118" r="9" fill="#FFFFFF" stroke="#201C32" stroke-width="2.5"/>
+  <!-- Sparkles -->
+  <path d="M210 22 L212.5 28.5 L219 31 L212.5 33.5 L210 40 L207.5 33.5 L201 31 L207.5 28.5 Z" fill="#FFFFFF" stroke="#201C32" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M108 26 L110 31 L115 33 L110 35 L108 40 L106 35 L101 33 L106 31 Z" fill="#FFD84A" stroke="#201C32" stroke-width="2" stroke-linejoin="round"/>
+</svg>

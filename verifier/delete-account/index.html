@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Delete Your Proofile Account — proofcam</title>
+<meta name="description" content="How to permanently delete your ProofCam Proofile inside the iOS app or when you no longer have access to your enrolled iPhone." />
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <a class="brand-link" href="/">
+    <img class="brand-mark" src="/assets/brand/proofcam-mark.svg" alt="" width="36" height="36" />
+    <span>proofcam</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a class="nav-hide-mobile" href="/">Verify</a>
+    <a class="nav-hide-mobile" href="/privacy/">Privacy</a>
+    <a class="nav-hide-mobile" href="/support/">Support</a>
+    <a class="nav-cta" href="/creator">Proofile Studio</a>
+  </nav>
+</header>
+
+<main class="page-shell">
+  <section class="hero">
+    <span class="hero-sticker butter">ACCOUNT DELETION</span>
+    <h1>Delete your Proofile anytime.</h1>
+    <p class="hero-sub">Permanent account deletion is built directly into the ProofCam iOS app — no email required.</p>
+  </section>
+
+  <section class="section-block">
+    <article class="surface-card">
+      <h2>Option 1 — Delete Directly Inside ProofCam (Immediate)</h2>
+      <ol class="hw-list">
+        <li>Open the <strong>ProofCam</strong> app on your enrolled iPhone.</li>
+        <li>Tap your <code>@handle</code> pill in the top-left corner to open <strong>My Proofile</strong>.</li>
+        <li>Scroll to <strong>Privacy &amp; Account Deletion</strong> and tap <strong>Delete @handle Permanently&hellip;</strong></li>
+        <li>Confirm your handle and authorize with Face ID or device passcode.</li>
+      </ol>
+      <p>Your Proofile is immediately deleted on ProofCam's servers and your iPhone's local signing credentials are removed.</p>
+    </article>
+
+    <article class="surface-card">
+      <h2>What Gets Deleted vs. Public Log Mechanics</h2>
+      <ul class="hw-list">
+        <li><strong>Permanently Removed Immediately:</strong> Your public Proofile page, handle, display name, official links, connected X/Bluesky/website identities, active Studio sessions, enrolled device authorizations, App Attest credentials, Offline Recovery Kits, and online verification bundles (prior online lookup links return HTTP 410 Gone).</li>
+        <li><strong>Local Archive on Your Phone:</strong> Photos you already saved to your Photo Library or Files stay under your control on your own device unless you delete them.</li>
+        <li><strong>Public Transparency Log:</strong> Anonymous 32-byte SHA-256 leaf hashes already included in historical RFC 6962 Merkle checkpoints remain intact so other users' Bitcoin timestamps stay mathematically consistent. Previously distributed files that contain an embedded Passport remain verifiable offline by whoever holds those files.</li>
+      </ul>
+    </article>
+
+    <article class="surface-card">
+      <h2>Option 2 — Lost Your Enrolled iPhone?</h2>
+      <p>If you lost your iPhone and saved an Offline Recovery Kit (<code>PCRK-...</code>), enroll a replacement iPhone using your Recovery Kit and delete the account in-app. If you no longer have your iPhone or Recovery Kit, contact <a href="mailto:privacy@proofcam.me">privacy@proofcam.me</a> with your handle and verified domain/social proof so we can assist with disabling public profile visibility.</p>
+    </article>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>ProofCam &middot; Open Layer-1 Media Provenance &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; <a href="/support/">Support</a> &middot; <a href="/delete-account/">Delete Account</a> &middot; <a href="/report/">Report Abuse</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,434 @@
+/* ProofCam /open-source/ Community & Voluntary Support Page — Film Candy (Astra Round 109 Spec) */
+
+.oss-hero {
+  text-align: center;
+  padding: 28px 0 24px;
+}
+
+.oss-cubes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.oss-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 6vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin: 0 auto 14px;
+}
+
+.oss-underline {
+  display: inline-block;
+  box-shadow: inset 0 -10px 0 var(--butter);
+  padding: 0 4px;
+}
+
+.oss-hero-sub {
+  max-width: 620px;
+  margin: 0 auto 22px;
+  font-size: clamp(16px, 2.2vw, 19px);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.oss-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.oss-hero-ctas .action-primary,
+.oss-hero-ctas .action-secondary {
+  width: auto;
+  min-width: 210px;
+}
+
+.oss-section {
+  margin-top: 28px;
+}
+
+.oss-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.oss-pillar-card {
+  border: 2.5px solid var(--outline);
+  border-radius: var(--radius-medium);
+  padding: 22px 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.oss-pillar-card.mint { background: #8DE8CA; }
+.oss-pillar-card.sky { background: var(--sky); }
+.oss-pillar-card.butter { background: var(--butter); }
+
+.oss-pillar-tag {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  border: 2px solid var(--outline);
+  color: var(--ink);
+}
+
+.oss-pillar-card h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  margin: 0;
+  color: var(--ink);
+}
+
+.oss-pillar-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.oss-pillar-link {
+  margin-top: auto;
+  padding-top: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.oss-pillar-link:hover {
+  color: var(--brand);
+}
+
+/* Compact licensing disclosure */
+.oss-license-card {
+  margin-top: 18px;
+  background: var(--surface);
+  border: 2.5px solid var(--outline);
+  border-radius: var(--radius-medium);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.oss-license-card h3 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.oss-license-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.oss-license-item strong {
+  color: var(--ink);
+}
+
+/* Receipt-inspired transparent operating cost card */
+.oss-receipt-card {
+  background: var(--paper);
+  border: 2.5px solid var(--outline);
+  border-radius: var(--radius-medium);
+  padding: 24px 24px 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.oss-receipt-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.oss-receipt-header h2 {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 28px);
+  margin: 0;
+  color: var(--ink);
+}
+
+.oss-updated-tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.oss-receipt-intro {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.oss-receipt-divider {
+  border: 0;
+  border-top: 2px dashed var(--outline);
+  margin: 14px 0;
+  opacity: 0.45;
+}
+
+.oss-ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.oss-ledger-table th,
+.oss-ledger-table td {
+  padding: 10px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--divider);
+  vertical-align: top;
+}
+
+.oss-ledger-table th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
+}
+
+.oss-ledger-table td:last-child,
+.oss-ledger-table th:last-child {
+  text-align: right;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.oss-ledger-sub {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.oss-receipt-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+/* Modest Midnight Film voluntary contributions card */
+.oss-contrib-card {
+  background: #171929;
+  color: #FFFAEF;
+  border: 2.5px solid var(--outline);
+  border-radius: var(--radius-large);
+  padding: 28px 26px;
+  box-shadow: var(--shadow-card);
+}
+
+.oss-contrib-card h2 {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 28px);
+  margin: 0 0 10px;
+  color: #FFFAEF;
+}
+
+.oss-contrib-lead {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #E3DFEC;
+  max-width: 660px;
+}
+
+.oss-contrib-fine {
+  margin: 0 0 20px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #B9B4C9;
+  max-width: 660px;
+}
+
+.treasury-pending {
+  background: rgba(255, 250, 239, 0.07);
+  border: 1.5px dashed rgba(255, 250, 239, 0.28);
+  border-radius: var(--radius-medium);
+  padding: 18px 20px;
+}
+
+.treasury-pending-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--butter);
+}
+
+.treasury-pending-copy {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #E3DFEC;
+}
+
+.treasury-tabs {
+  display: inline-flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.treasury-tab {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid rgba(255, 250, 239, 0.35);
+  background: transparent;
+  color: #FFFAEF;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.treasury-tab.active {
+  background: var(--butter);
+  border-color: var(--butter);
+  color: #171929;
+}
+
+.treasury-active-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  align-items: flex-start;
+  background: rgba(255, 250, 239, 0.06);
+  border: 1.5px solid rgba(255, 250, 239, 0.18);
+  border-radius: var(--radius-medium);
+  padding: 20px;
+}
+
+.treasury-qr-frame {
+  background: #FFFFFF;
+  padding: 10px;
+  border-radius: 14px;
+  border: 2px solid var(--outline);
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.treasury-qr-canvas {
+  width: 244px;
+  height: 244px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.treasury-details {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.treasury-net-badge {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: #8DE8CA;
+  color: #171929;
+}
+
+.treasury-address {
+  display: block;
+  padding: 12px 14px;
+  border-radius: var(--radius-small);
+  background: #0F111E;
+  border: 1.5px solid rgba(255, 250, 239, 0.22);
+  color: #FFFAEF;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+  word-break: break-all;
+  user-select: all;
+}
+
+.treasury-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.treasury-copy-btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--outline);
+  background: var(--butter);
+  color: #171929;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.treasury-explorer-link {
+  color: #8DE8CA;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 8px 4px;
+}
+
+.treasury-footnote {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #B9B4C9;
+}
+
+.oss-scam-warning {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 250, 239, 0.14);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #B9B4C9;
+}
+
+@media (max-width: 760px) {
+  .oss-pillars-grid,
+  .oss-license-grid {
+    grid-template-columns: 1fr;
+  }
+  .oss-receipt-card,
+  .oss-contrib-card {
+    padding: 20px 16px;
+  }
+  .oss-ledger-table td:last-child,
+  .oss-ledger-table th:last-child {
+    white-space: normal;
+  }
+}

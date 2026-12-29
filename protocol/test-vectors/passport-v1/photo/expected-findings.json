@@ -1,0 +1,22 @@
+{
+  "capability_secret_hex": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+  "lookup_id_hex": "c0b6ea146e521ee32430f135cb3325fd",
+  "core_id_hex": "5218459011404e86918eeaabaa8ed271c27d25a0e103c23e3183037c75f2319d",
+  "media_kind": "photo",
+  "verified_handle": "@FixturePhotoCreator",
+  "display_name": "Fixture Photo Creator",
+  "final_sha256_hex": "b0228073ca44ea14198a30233014e4c12760d0b7137df75e7232f6bfcaf6e81e",
+  "width": 1200,
+  "height": 1600,
+  "crop_ref_count": 2,
+  "device_trust": "historical_only",
+  "timestamp": "unverified_attachment",
+  "checkpoint_seq": 42,
+  "tree_size": 5,
+  "leaf_index": 2,
+  "merkle_root_hex": "8eb4189547ca24ff6dd0d823d8b4942aacf1a96967c7475875ef762443b6c35a",
+  "valid_witness_signatures": 4,
+  "distinct_witness_keys": 3,
+  "recognized_witness_count": 2,
+  "trusted_quorum_satisfied": true
+}

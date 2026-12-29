@@ -1,0 +1,329 @@
+/* ProofCam Shared Film Candy Video Evidence Inspector (`verifier/styles/video-evidence.css` — H36) */
+
+.vev-root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--paper, #FFFAEF);
+  border: 2px solid var(--outline, #201C32);
+  color: var(--ink, #201C32);
+  text-align: left;
+}
+
+.vev-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vev-kicker {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ink, #201C32);
+}
+
+.vev-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface, #FFFFFF);
+  border: 1.5px solid var(--outline, #201C32);
+}
+
+/* Original Recording Context Bar */
+.vev-context-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vev-context-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary, #47415C);
+}
+
+.vev-context-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: #E9E3D7;
+  border: 1.5px solid var(--outline, #201C32);
+  overflow: hidden;
+}
+
+.vev-context-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 3px;
+  border-radius: 999px;
+}
+
+.vev-context-fill.exact {
+  background: #A6E9D5;
+}
+
+.vev-context-fill.matched {
+  background: #B5CDFF;
+}
+
+.vev-context-fill.altered {
+  background: #FFC679;
+}
+
+.vev-ambig-note {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-secondary, #47415C);
+  background: #E9E3D7;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.vev-strip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vev-strip-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink, #201C32);
+}
+
+.vev-swipe-hint {
+  display: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-secondary, #47415C);
+}
+
+@media (max-width: 560px) {
+  .vev-swipe-hint {
+    display: inline;
+  }
+}
+
+/* Scrollable Segment Strip (>= 52px x 44px touch targets!) */
+.vev-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vev-seg {
+  flex: 1 0 56px;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 5px 6px;
+  border-radius: 12px;
+  border: 2px solid var(--outline, #201C32);
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--ink, #201C32);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.vev-seg.exact {
+  background: #A6E9D5;
+}
+
+.vev-seg.matched {
+  background: #B5CDFF;
+}
+
+.vev-seg.altered,
+.vev-seg.outside {
+  background: #FFC679;
+}
+
+.vev-seg.active,
+.vev-seg[aria-pressed="true"] {
+  border-color: #5037CF;
+  box-shadow: 0 0 0 2.5px #5037CF;
+  transform: translateY(-1px);
+}
+
+.vev-seg:focus-visible {
+  outline: 3px solid #5037CF;
+  outline-offset: 2px;
+}
+
+.vev-seg-icon {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.vev-seg-time {
+  white-space: nowrap;
+}
+
+/* Selected-Frame Inspector Card */
+.vev-inspector {
+  display: grid;
+  grid-template-columns: 152px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface, #FFFFFF);
+  border: 2px solid var(--outline, #201C32);
+}
+
+.vev-thumb-col {
+  width: 100%;
+}
+
+.vev-thumb-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 9px;
+  background: #201C32;
+  border: 1.5px solid var(--outline, #201C32);
+}
+
+.vev-thumb-status {
+  margin-top: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-secondary, #47415C);
+  text-align: center;
+}
+
+.vev-meta-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.vev-meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vev-meta-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink, #201C32);
+}
+
+.vev-meta-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--outline, #201C32);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.vev-meta-badge.exact {
+  background: #A6E9D5;
+}
+
+.vev-meta-badge.matched {
+  background: #B5CDFF;
+}
+
+.vev-meta-badge.altered,
+.vev-meta-badge.outside_source {
+  background: #FFC679;
+}
+
+.vev-meta-times {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink, #201C32);
+}
+
+.vev-meta-note {
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--ink-secondary, #47415C);
+}
+
+.vev-tech-details summary {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5037CF;
+  cursor: pointer;
+}
+
+.vev-tech-body {
+  margin-top: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--ink-secondary, #47415C);
+  word-break: break-word;
+}
+
+.vev-legend {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-secondary, #47415C);
+}
+
+.vev-audio-note {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--outline, #201C32);
+}
+
+.vev-audio-note.exact {
+  background: #A6E9D5;
+}
+
+.vev-audio-note.derivative {
+  background: #FFF1D6;
+}
+
+@media (max-width: 560px) {
+  .vev-inspector {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vev-seg {
+    transition-duration: 0.001ms !important;
+  }
+}

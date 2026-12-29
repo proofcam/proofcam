@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 140" fill="none" role="img" aria-label="Illustrated instant photo frames with verification sparkle">
+  <!-- Decorative starburst left -->
+  <path d="M26 30 L29 39 L38 42 L29 45 L26 54 L23 45 L14 42 L23 39 Z" fill="#FFD84A" stroke="#201C32" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Decorative mint dot -->
+  <circle cx="194" cy="32" r="7" fill="#A6E9D5" stroke="#201C32" stroke-width="2.5"/>
+  <!-- Back tilted raspberry instant frame -->
+  <g transform="rotate(-10 86 76)">
+    <rect x="44" y="26" width="76" height="92" rx="14" fill="#201C32" transform="translate(4 5)"/>
+    <rect x="44" y="26" width="76" height="92" rx="14" fill="#FA95C9" stroke="#201C32" stroke-width="3"/>
+    <rect x="52" y="34" width="60" height="56" rx="8" fill="#FFF0CF" stroke="#201C32" stroke-width="2.5"/>
+    <circle cx="72" cy="52" r="9" fill="#FFAA68" stroke="#201C32" stroke-width="2.2"/>
+    <path d="M54 88 L73 66 L89 80 L99 71 L110 88 Z" fill="#A6E9D5" stroke="#201C32" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+  <!-- Front tilted cream instant photo frame -->
+  <g transform="rotate(7 136 74)">
+    <rect x="96" y="22" width="80" height="96" rx="14" fill="#201C32" transform="translate(4 5)"/>
+    <rect x="96" y="22" width="80" height="96" rx="14" fill="#FFFFFF" stroke="#201C32" stroke-width="3"/>
+    <rect x="105" y="31" width="62" height="58" rx="9" fill="#B5CDFF" stroke="#201C32" stroke-width="2.5"/>
+    <circle cx="147" cy="48" r="8.5" fill="#FFD84A" stroke="#201C32" stroke-width="2.2"/>
+    <path d="M107 87 L126 62 L143 79 L154 68 L165 87 Z" fill="#5037CF" stroke="#201C32" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Dainty verified pill sticker -->
+    <rect x="115" y="96" width="42" height="14" rx="7" fill="#DFF7E8" stroke="#201C32" stroke-width="2"/>
+    <path d="M126 103 L130 107 L139 99" stroke="#106447" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Top-right sparkle -->
+  <path d="M188 78 L190.5 84.5 L197 87 L190.5 89.5 L188 96 L185.5 89.5 L179 87 L185.5 84.5 Z" fill="#FFFFFF" stroke="#201C32" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

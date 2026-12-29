@@ -1,0 +1,3 @@
+# Voluntary community infrastructure support (disabled until the multisig treasury is active on proofcam.me/open-source/)
+# Uncomment once the verified receiving address is live:
+# custom: ["https://proofcam.me/open-source/"]

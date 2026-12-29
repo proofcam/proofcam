@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>How ProofCam Works Under the Hood — proofcam</title>
+<meta name="description" content="Follow one photograph or video from your iPhone Secure Enclave to Apple App Attest, LiDAR depth v2, TileWM v2.1, blind AES-256-GCM encryption, EmbeddedPassportV1, RFC 6962 Merkle transparency, and OpenTimestamps Bitcoin anchoring." />
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <a class="brand-link" href="/">
+    <img class="brand-mark" src="/assets/brand/proofcam-mark.svg" alt="" width="36" height="36" />
+    <span>proofcam</span>
+    <span class="beta-chip">BETA</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a class="nav-hide-mobile" href="/">Verify</a>
+    <a class="nav-hide-mobile" href="/developers/">Developers</a>
+    <a class="nav-hide-mobile" href="/network">Open network</a>
+    <a class="nav-cta" href="/creator">Creator Studio</a>
+  </nav>
+</header>
+
+<main class="page-shell">
+  <section class="hero">
+    <span class="hero-sticker butter">ARCHITECTURE · LAYER-1 PROVENANCE</span>
+    <h1>What actually happens when you press the shutter?</h1>
+    <p class="hero-sub">Follow one photograph or video from your iPhone hardware all the way to independently checkable evidence — without ever uploading your media to a server.</p>
+    <div class="hw-hero-pills" aria-label="Core protocol primitives">
+      <span class="hw-chip">Secure Enclave ES256</span>
+      <span class="hw-chip">Apple App Attest</span>
+      <span class="hw-chip">LiDAR / TrueDepth v2</span>
+      <span class="hw-chip">TileWM v2.1</span>
+      <span class="hw-chip">AES-256-GCM</span>
+      <span class="hw-chip">EmbeddedPassportV1</span>
+      <span class="hw-chip">RFC 6962 Merkle</span>
+      <span class="hw-chip">OpenTimestamps · Bitcoin</span>
+    </div>
+  </section>
+
+  <!-- Film 05: Full Mechanical Explainer Video -->
+  <section class="film-section" id="underTheHoodFilm" aria-label="Full mechanical explainer film: Under the Hood">
+    <div class="film-card">
+      <div class="film-header">
+        <h2>Under the Hood</h2>
+        <span class="film-meta">96 SEC · FULL MECHANICAL EXPLAINER · WITH SOUND</span>
+      </div>
+      <p class="creator-hint">Start-to-finish walkthrough of ProofCam's hardware signing, depth sensing, invisible watermarking, blind encryption, Merkle checkpoints, Bitcoin anchoring, and offline Passports.</p>
+      <video class="film-player" controls playsinline preload="none" width="1280" height="720" poster="/assets/videos/under-the-hood-poster.png?v=h53">
+        <source src="/assets/videos/under-the-hood.webm?v=h53" type="video/webm" />
+        <source src="/assets/videos/under-the-hood.mp4?v=h53" type="video/mp4" />
+        <track kind="captions" srclang="en" label="English" src="/assets/videos/under-the-hood.en.vtt?v=h53" default />
+      </video>
+      <details class="film-transcript">
+        <summary>Read full technical transcript ▾</summary>
+        <p>“You see a photo. ProofCam sees a story it can help you check. It starts on your iPhone. A hardware-protected signing key helps connect the capture to your registered device. Apple App Attest helps the service check that registration requests come from a genuine instance of the app. On supported cameras, depth sensors can provide additional clues about the scene, including signs of a flat screen or print. An invisible watermark helps ProofCam find the right evidence, even after many common kinds of sharing. The app signs a record of the finished media. Sensitive verification evidence is encrypted. ProofCam checks the registration and connects the record to the creator's signing identity. Many records can be combined into one public checkpoint, allowing independent verification without publishing the photographs. Independent witnesses can check the log. OpenTimestamps can anchor its history to Bitcoin. With Save with Proof, the encrypted Passport travels inside the file. Verification can work without a connection. Check original bytes, compare shared copies, or inspect sampled video frames for visual differences. ProofCam gives you evidence you can inspect. Your work. Your proof. Take it anywhere.”</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Live Proof Stream: Merkle Checkpoints & OpenTimestamps Explorer (H52) -->
+  <section class="section-block" id="liveProofStreamSection" aria-label="Live Proof Stream">
+    <div class="section-heading">
+      <h2>The Proof Stream — Live</h2>
+      <p class="creator-hint">Watch anonymous Merkle checkpoints sign and anchor toward Bitcoin in real time. Click any cube to inspect its 32-byte Merkle root.</p>
+    </div>
+    <div id="howItWorksProofStream" data-proof-stream="1" data-proof-stream-compact="false"></div>
+  </section>
+
+  <!-- Eight Mechanical Chapters -->
+  <section class="section-block" aria-label="Eight architectural chapters">
+    <div class="section-heading">
+      <h2>Eight layers from lens to Bitcoin</h2>
+      <p class="creator-hint">Every layer is designed so no single server — including ProofCam itself — has to be trusted blindly or ever see your raw photos and videos.</p>
+    </div>
+
+    <div class="hw-chapter-grid">
+      <article class="surface-card hw-chapter" id="ch-01">
+        <div class="hw-chapter-head">
+          <span class="step-num">01</span>
+          <div>
+            <h3>A trusted device</h3>
+            <span class="hw-mono">Secure Enclave P-256 · Apple App Attest · Two-Identity Separation</span>
+          </div>
+        </div>
+        <p>When a creator connects an iPhone, ProofCam generates two completely separate hardware-backed credentials:</p>
+        <ul class="hw-list">
+          <li><strong>Key #1 (Secure Enclave ES256):</strong> Non-exportable P-256 signing key inside Apple's Secure Enclave (`kSecAttrTokenIDSecureEnclave`). It signs every capture receipt (`ReceiptV1`) and account management action, and never leaves the phone or transfers across iCloud restores.</li>
+          <li><strong>Key #2 (Apple App Attest):</strong> An independent `DCAppAttestService` credential attested against Apple's pinned App Attest Root CA. Every capture registration requires a fresh Apple assertion with a strictly monotonic counter verified server-side.</li>
+        </ul>
+      </article>
+
+      <article class="surface-card hw-chapter" id="ch-02">
+        <div class="hw-chapter-head">
+          <span class="step-num">02</span>
+          <div>
+            <h3>Physical capture &amp; calibrated depth</h3>
+            <span class="hw-mono">LiDAR · TrueDepth · depth_policy_v = 2</span>
+          </div>
+        </div>
+        <p>On supported rear LiDAR and front TrueDepth cameras, ProofCam captures calibrated 3D depth maps synchronized with the camera buffer and fits a 3D reference plane inside the finalized export region.</p>
+        <ul class="hw-list">
+          <li><strong>Planar recapture signal:</strong> Measures center and full-frame P90 residual distance (in millimeters) and plane-inlier percentage to flag flat surfaces (screens, prints, posters) as <code>predominantlyPlanar</code>.</li>
+          <li><strong>Public / private consistency:</strong> Both the public receipt summary and the encrypted <code>depth_evidence_v2</code> payload are cross-checked on every verifier. Any discrepancy or uncalibrated sensor downgrades confidence automatically.</li>
+        </ul>
+      </article>
+
+      <article class="surface-card hw-chapter" id="ch-03">
+        <div class="hw-chapter-head">
+          <span class="step-num">03</span>
+          <div>
+            <h3>Invisible identification</h3>
+            <span class="hw-mono">TileWM v2.1 · 128×128 DCT Tile · FFT PHAT · CRC-24Q</span>
+          </div>
+        </div>
+        <p>Before finalizing a JPEG or recording an H.264 MP4, ProofCam embeds a subtle 128-bit random capability secret <code>S</code> (plus a 24-bit CRC-24Q checksum) into a repeating 128×128 luminance tile pattern.</p>
+        <ul class="hw-list">
+          <li><strong>Blind scale &amp; crop recovery:</strong> Verifiers recover tile period via 2D FFT PHAT autocorrelation, fold surviving tiles coherently for high SNR, and extract <code>S</code> even after social JPEG re-encoding, screenshots, resizing, and crops.</li>
+          <li><strong>Zero metadata reliance:</strong> EXIF, C2PA headers, and XMP tags are routinely stripped by social networks; TileWM v2.1 travels inside the pixels themselves.</li>
+        </ul>
+      </article>
+
+      <article class="surface-card hw-chapter" id="ch-04">
+        <div class="hw-chapter-head">
+          <span class="step-num">04</span>
+          <div>
+            <h3>Signed cryptographic evidence</h3>
+            <span class="hw-mono">RFC 8949 Canonical CBOR · COSE_Sign1 (ES256)</span>
+          </div>
+        </div>
+        <p>Every capture produces a compact, deterministic trust chain verified locally against pinned public keys:</p>
+        <ul class="hw-list">
+          <li><strong><code>CreatorBindingV1</code>:</strong> Links the creator's verified <code>@handle</code>, display name, official links, and device public key inside a time-bounded window.</li>
+          <li><strong><code>ReceiptV1</code>:</strong> Signed by the iPhone Secure Enclave over the capture policy, fresh server challenge, media kind (photo or multi-second video), and encrypted evidence blob.</li>
+          <li><strong><code>AcceptanceV1</code>:</strong> Server countersignature recording the registration timestamp, binding ID, and server-verified Apple App Attest environment.</li>
+        </ul>
+      </article>
+
+      <article class="surface-card hw-chapter" id="ch-05">
+        <div class="hw-chapter-head">
+          <span class="step-num">05</span>
+          <div>
+            <h3>Private blind evidence</h3>
+            <span class="hw-mono">HKDF-SHA256 · AES-256-GCM · 0 Media Bytes Uploaded</span>
+          </div>
+        </div>
+        <p>ProofCam servers never see your photos, videos, dimensions, visual descriptors, or exact SHA-256 hashes.</p>
+        <ul class="hw-list">
+          <li><strong>Cryptographic key separation:</strong> From the 16-byte capability secret <code>S</code>, HKDF-SHA256 derives an opaque <code>lookup_id</code> (stored on the server) and an independent <code>enc_key</code> (never sent to the server).</li>
+          <li><strong>Authenticated encryption:</strong> The exact <code>final_sha256</code>, multiscale visual grid descriptors (<code>proofcam-msgrid-v2.2</code>), crop references, calibrated depth summary, and per-second video Merkle timeline are encrypted with AES-256-GCM bound to <code>(lookup_id, creator_id, device_key_id)</code>.</li>
+        </ul>
+      </article>
+
+      <article class="surface-card hw-chapter" id="ch-06">
+        <div class="hw-chapter-head">
+          <span class="step-num">06</span>
+          <div>
+            <h3>ProofCam Inside (offline Passports)</h3>
+            <span class="hw-mono">EmbeddedPassportV1 · JPEG APP11 · MP4 Trailing UUID</span>
+          </div>
+        </div>
+        <p>With <strong>Save with Proof</strong>, ProofCam packs the encrypted <code>PortableBundleV1</code> Passport directly inside the photo or video container without touching a single pixel or rewriting <code>final_sha256</code>.</p>
+        <ul class="hw-list">
+          <li><strong>JPEG framing:</strong> Canonical chunked <code>APP11</code> segments inserted contiguously before the first Start-of-Scan (<code>SOS</code>) marker.</li>
+          <li><strong>MP4 framing:</strong> Single trailing top-level <code>uuid</code> box (UUIDv5 <code>833336d5-f6dc-5d2b-a2c8-85f41572f724</code>) appended at exact EOF with streaming bounded memory.</li>
+          <li><strong>Zero-network check:</strong> Stripping the ProofCam framing recovers the bit-exact registered media bytes so browsers and the iOS app verify originals completely offline.</li>
+        </ul>
+      </article>
+
+      <article class="surface-card hw-chapter" id="ch-07">
+        <div class="hw-chapter-head">
+          <span class="step-num">07</span>
+          <div>
+            <h3>Public accountability &amp; witnesses</h3>
+            <span class="hw-mono">RFC 6962 Merkle Tree · CheckpointV1 · WitnessCosignatureV1</span>
+          </div>
+        </div>
+        <p>Every registered receipt's SHA-256 hash — and nothing else — is appended as an anonymous 32-byte leaf into an append-only RFC 6962 Merkle transparency log.</p>
+        <ul class="hw-list">
+          <li><strong>Inclusion &amp; consistency proofs:</strong> Anyone can cryptographically verify that a receipt hash belongs to a signed <code>CheckpointV1</code> and that the log never rewrote or forked history.</li>
+          <li><strong>Independent Observatory nodes:</strong> Third parties can run lightweight witnesses and blind mirrors (<code>/network</code>) that independently co-sign checkpoints and reject split-view equivocation.</li>
+        </ul>
+      </article>
+
+      <article class="surface-card hw-chapter" id="ch-08">
+        <div class="hw-chapter-head">
+          <span class="step-num">08</span>
+          <div>
+            <h3>Long-term Bitcoin timestamps</h3>
+            <span class="hw-mono">OpenTimestamps · Merkle Root Batching · Honest Validation</span>
+          </div>
+        </div>
+        <p>Because a single 32-byte Merkle root commits to thousands of anonymous receipt hashes at once, ProofCam can submit checkpoint roots through OpenTimestamps to anchor log history into public Bitcoin blocks at near-zero cost and with zero media exposure.</p>
+        <div class="hw-table-wrap">
+          <table class="hw-spec-table" aria-label="Bitcoin timestamp verification states">
+            <thead>
+              <tr>
+                <th>Protocol state</th>
+                <th>What ProofCam displays</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>not_submitted</code></td>
+                <td>Bitcoin timestamp unavailable</td>
+              </tr>
+              <tr>
+                <td><code>calendar_pending</code></td>
+                <td>Timestamp requested</td>
+              </tr>
+              <tr>
+                <td><code>bitcoin_proof_available</code></td>
+                <td>Bitcoin timestamp proof available (external independent Bitcoin block validation still required)</td>
+              </tr>
+              <tr>
+                <td><code>unverified_attachment</code></td>
+                <td>Timestamp attachment included, verification pending</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="creator-hint">ProofCam's browser and iOS verifiers keep timestamp wording strictly honest: they report when an OpenTimestamps proof is available rather than overstating independent Bitcoin full-node validation. Long-term historical verification also depends on preserving the relevant signed evidence, trust information, and timestamp proofs.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Permanent Honest Boundary Section -->
+  <section class="section-block" id="boundaries" aria-label="What ProofCam can and cannot establish">
+    <div class="surface-card form-stack">
+      <div class="film-header">
+        <h2>What ProofCam can — and cannot — establish</h2>
+        <span class="film-meta">HONEST SECURITY BOUNDARIES</span>
+      </div>
+      <div class="hw-bounds-grid">
+        <div class="step-card mint">
+          <h3>What ProofCam can establish</h3>
+          <ul class="hw-list">
+            <li>Whether a photo or video matches a signed ProofCam original byte-for-byte, or matches its visual structure / sampled video timeline after sharing.</li>
+            <li>Which creator account and enrolled iPhone hardware key signed that capture record.</li>
+            <li>Whether the signing device was attested at registration and whether the device key was later retired or reported compromised.</li>
+            <li>Whether the record's anonymous hash appears in a signed transparency checkpoint and whether an OpenTimestamps Bitcoin proof exists for that checkpoint.</li>
+          </ul>
+        </div>
+        <div class="step-card pink">
+          <h3>What ProofCam cannot establish</h3>
+          <ul class="hw-list">
+            <li>Whether an unverified file with no ProofCam record is "fake" or AI-generated — absence of a record only means no ProofCam signature was found.</li>
+            <li>The real-world identity of a person depicted in a photo, or the legal/journalistic truthfulness of the event shown.</li>
+            <li>Every possible physical recapture or staged scene (depth sensing provides supporting clues, not absolute proof).</li>
+            <li>Audio modifications on re-encoded video copies (exact audio integrity is only guaranteed when exact original bytes match).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="profile-cta-row">
+        <a class="action-primary" href="/demo/">Try the interactive demo →</a>
+        <a class="action-secondary" href="/developers/">Build on ProofCam SDK ↗</a>
+        <a class="action-secondary" href="/offline/">Get the offline verifier →</a>
+        <a class="action-secondary" href="/network">Run an Observatory node ↗</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span><strong>proofcam</strong> · Open-source zero-upload media provenance</span>
+  <span><a href="/">Verify</a> · <a href="/demo/">Demo</a> · <a href="/offline/">Offline App</a> · <a href="/developers/">Developers</a> · <a href="/network">Open network</a> · <a href="/creator">Proofile Studio</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Support</a></span>
+</footer>
+<script type="module" src="/proof_stream.js"></script>
+</body>
+</html>

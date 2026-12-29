@@ -1,0 +1,165 @@
+{
+  "schema": "proofcam.verification_policy_matrix.v1",
+  "version": 1,
+  "description": "Authoritative cross-surface verification parity contract across Web (/), Offline PWA (/offline/), Public L1 SDK (sdk/index.mjs), L2 Reference Workbench, and iOS Native (Build 62).",
+  "surfaces": ["web", "offline_pwa", "sdk", "l2_workbench", "ios_native"],
+  "invariants": {
+    "production_default_fail_closed": true,
+    "zero_media_uploads": true,
+    "creator_attribution_requires_verified_association": true,
+    "amber_withholds_creator_attribution": true,
+    "inconclusive_withholds_creator_attribution": true,
+    "conflict_withholds_creator_attribution": true,
+    "derivative_audio_never_claimed_verified": true,
+    "fractional_duration_uses_signed_segment_plan": true
+  },
+  "scenarios": [
+    {
+      "id": "exact_jpeg",
+      "mediaKind": "photo",
+      "verdictCategory": "green_exact",
+      "sdkVerdict": "green_exact_file_verified",
+      "creatorAttribution": "verified",
+      "exactFileIntegrity": true,
+      "audioIntegrity": null,
+      "sourcePositionConfidence": "not_applicable",
+      "offlineCapable": true
+    },
+    {
+      "id": "social_jpeg",
+      "mediaKind": "photo",
+      "verdictCategory": "blue_strong_match",
+      "sdkVerdict": "blue_strong_match",
+      "creatorAttribution": "verified",
+      "exactFileIntegrity": false,
+      "audioIntegrity": null,
+      "sourcePositionConfidence": "not_applicable",
+      "offlineCapable": true
+    },
+    {
+      "id": "altered_photo_amber",
+      "mediaKind": "photo",
+      "verdictCategory": "amber_visual_differences",
+      "sdkVerdict": "amber_visual_differences",
+      "creatorAttribution": "withheld",
+      "exactFileIntegrity": false,
+      "audioIntegrity": null,
+      "sourcePositionConfidence": "not_applicable",
+      "offlineCapable": true
+    },
+    {
+      "id": "inconclusive_photo_gray",
+      "mediaKind": "photo",
+      "verdictCategory": "gray_inconclusive",
+      "sdkVerdict": "gray_inconclusive",
+      "creatorAttribution": "withheld",
+      "exactFileIntegrity": false,
+      "audioIntegrity": null,
+      "sourcePositionConfidence": "not_applicable",
+      "offlineCapable": true
+    },
+    {
+      "id": "exact_signed_mp4_with_audio",
+      "mediaKind": "video",
+      "verdictCategory": "green_exact",
+      "sdkVerdict": "green_exact_video_verified",
+      "creatorAttribution": "verified",
+      "exactFileIntegrity": true,
+      "audioIntegrity": "covered_by_exact_file",
+      "audioIntegrityDetail": "exact_with_audio",
+      "sourcePositionConfidence": "exact_full_recording",
+      "offlineCapable": true
+    },
+    {
+      "id": "exact_silent_mp4",
+      "mediaKind": "video",
+      "verdictCategory": "green_exact",
+      "sdkVerdict": "green_exact_video_verified",
+      "creatorAttribution": "verified",
+      "exactFileIntegrity": true,
+      "audioIntegrity": "no_audio_track",
+      "audioIntegrityDetail": "exact_no_audio",
+      "sourcePositionConfidence": "exact_full_recording",
+      "offlineCapable": true
+    },
+    {
+      "id": "exact_fractional_620_mp4",
+      "mediaKind": "video",
+      "verdictCategory": "green_exact",
+      "sdkVerdict": "green_exact_video_verified",
+      "creatorAttribution": "verified",
+      "exactFileIntegrity": true,
+      "expectedSegmentCount": 7,
+      "expectedFinalSegmentWindowMs": [6000, 6200],
+      "expectedFinalAnchorMs": 6100,
+      "sourcePositionConfidence": "exact_full_recording",
+      "offlineCapable": true
+    },
+    {
+      "id": "social_transcoded_mp4",
+      "mediaKind": "video",
+      "verdictCategory": "blue_strong_match",
+      "sdkVerdict": "blue_strong_video_match",
+      "creatorAttribution": "verified",
+      "exactFileIntegrity": false,
+      "audioIntegrity": "unverified",
+      "sourcePositionConfidence": "aligned_full_recording",
+      "offlineCapable": true
+    },
+    {
+      "id": "trimmed_mp4_partial",
+      "mediaKind": "video",
+      "verdictCategory": "blue_partial_match",
+      "sdkVerdict": "blue_partial_video_match",
+      "creatorAttribution": "verified",
+      "exactFileIntegrity": false,
+      "audioIntegrity": "unverified",
+      "sourcePositionConfidence": "aligned_subrange",
+      "offlineCapable": true
+    },
+    {
+      "id": "spliced_mp4_amber",
+      "mediaKind": "video",
+      "verdictCategory": "amber_visual_differences",
+      "sdkVerdict": "amber_video_visual_differences",
+      "creatorAttribution": "withheld",
+      "exactFileIntegrity": false,
+      "audioIntegrity": "unverified",
+      "sourcePositionConfidence": "aligned_with_differences",
+      "offlineCapable": true
+    },
+    {
+      "id": "one_second_derivative_mp4",
+      "mediaKind": "video",
+      "verdictCategory": "gray_inconclusive",
+      "sdkVerdict": "gray_video_inconclusive",
+      "creatorAttribution": "withheld",
+      "exactFileIntegrity": false,
+      "audioIntegrity": "unverified",
+      "sourcePositionConfidence": "insufficient_anchors",
+      "offlineCapable": true
+    },
+    {
+      "id": "ambiguous_alignment_mp4",
+      "mediaKind": "video",
+      "verdictCategory": "blue_ambiguous_match",
+      "sdkVerdict": "blue_ambiguous_video_match",
+      "creatorAttribution": "verified",
+      "exactFileIntegrity": false,
+      "audioIntegrity": "unverified",
+      "sourcePositionConfidence": "ambiguous_omitted",
+      "offlineCapable": true
+    },
+    {
+      "id": "association_conflict",
+      "mediaKind": "any",
+      "verdictCategory": "conflict_association",
+      "sdkVerdict": "conflict_association",
+      "creatorAttribution": "withheld",
+      "exactFileIntegrity": false,
+      "audioIntegrity": null,
+      "sourcePositionConfidence": "not_applicable",
+      "offlineCapable": true
+    }
+  ]
+}

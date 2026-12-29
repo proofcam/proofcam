@@ -1,0 +1,14 @@
+User-agent: *
+Disallow: /r/
+Disallow: /api/
+Disallow: /v1/
+Allow: /
+Allow: /how-it-works
+Allow: /network
+Allow: /developers/
+Allow: /demo/
+Allow: /privacy/
+Allow: /terms/
+Allow: /support/
+Allow: /delete-account/
+Allow: /report/

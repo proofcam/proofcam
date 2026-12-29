@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#FFD84A" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="ProofCam" />
+<title>ProofCam — Offline Verifier</title>
+<link rel="manifest" href="/offline/manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="/offline/icons/apple-touch-icon.png" />
+<link rel="stylesheet" href="/offline/offline.css" />
+<link rel="stylesheet" href="/styles/video-evidence.css" />
+</head>
+<body>
+<div class="offline-shell" id="offlineShell">
+  <header class="offline-header">
+    <a class="brand-lockup" href="/offline/">
+      <img src="/assets/brand/proofcam-mark.svg" alt="" width="36" height="36" />
+      <span>proofcam</span>
+    </a>
+    <div class="header-actions">
+      <button type="button" class="install-btn hidden" id="installPwaBtn">Install</button>
+      <button type="button" class="repair-btn hidden" id="repairCacheBtn">Repair</button>
+      <span class="readiness-pill" id="readinessPill" data-state="checking" role="status" aria-live="polite">Checking…</span>
+    </div>
+  </header>
+
+  <div class="banner info hidden" id="safariInstallBanner" role="status">
+    <span>To install on iPhone/iPad: <strong>Tap Share → Add to Home Screen → Add</strong>.</span>
+    <button type="button" class="mini-btn" id="dismissSafariBannerBtn">Got it</button>
+  </div>
+
+  <div class="banner hidden" id="updateBanner" role="status" aria-live="polite">
+    <div>
+      <strong>A newer verifier is ready.</strong><br />
+      <span>Update for the latest verification rules and trusted keys.</span>
+    </div>
+    <div class="banner-actions">
+      <button type="button" class="mini-btn" id="updateNowBtn">Update now</button>
+      <button type="button" class="mini-btn" id="updateLaterBtn">Later</button>
+    </div>
+  </div>
+
+  <div class="banner hidden" id="evictedBanner" role="alert">
+    <div>
+      <strong>Offline files need repair.</strong><br />
+      <span id="evictedBannerText">This browser cleared cached verifier files. Reconnect once to reinstall them.</span>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero-copy">
+      <h1>Check a photo or video.</h1>
+      <p>No account. No upload. No signal.</p>
+    </section>
+
+    <input id="pairFileInput" type="file" multiple accept="image/*,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.json,application/json,application/vnd.proofcam.passport+json" class="hidden" />
+    <input id="mediaFileInput" type="file" accept="image/*,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" class="hidden" />
+    <input id="passportFileInput" type="file" accept=".json,application/json,application/vnd.proofcam.passport+json" class="hidden" />
+
+    <section class="intake-stack" id="intakeSection" aria-label="Offline verification inputs">
+      <div class="pair-dropzone" id="pairDropzone" role="button" tabindex="0" aria-label="Choose or drop a photo or video to verify offline">
+        <div class="pair-dropzone-title">📷  Drop a photo or video</div>
+        <div class="pair-dropzone-sub">ProofCam checks for embedded proof inside your file automatically<span class="desktop-only-hint"> — drag &amp; drop or choose a file</span></div>
+      </div>
+
+      <div class="slot-card media-card">
+        <div class="slot-header">
+          <h2 class="slot-title">Photo or video</h2>
+          <button type="button" class="mini-btn hidden" id="clearMediaBtn">Clear</button>
+        </div>
+        <div id="mediaEmptyState">
+          <button type="button" class="slot-btn" id="chooseMediaBtn">Choose a photo or video</button>
+        </div>
+        <div class="slot-summary hidden" id="mediaSelectedState">
+          <img class="slot-thumb hidden" id="mediaThumbPreview" alt="" />
+          <div>
+            <div class="slot-meta-title" id="mediaSelectedTitle"></div>
+            <div class="slot-meta-sub" id="mediaSelectedMeta"></div>
+          </div>
+        </div>
+      </div>
+
+      <details class="link-disclosure separate-passport-disclosure hidden" id="separatePassportDisclosure" aria-hidden="true">
+        <summary>Have a separate Passport? (optional)</summary>
+        <div class="slot-card passport-card embedded-inner-slot">
+          <div class="slot-header">
+            <h2 class="slot-title">Separate ProofCam Passport</h2>
+            <button type="button" class="mini-btn hidden" id="clearPassportBtn">Clear</button>
+          </div>
+          <div id="passportEmptyState">
+            <button type="button" class="slot-btn" id="choosePassportBtn">Choose Passport (.proofcam.json)</button>
+          </div>
+          <div class="slot-summary hidden" id="passportSelectedState">
+            <div>
+              <div class="slot-meta-title" id="passportSelectedTitle"></div>
+              <div class="slot-meta-sub" id="passportSelectedMeta"></div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="link-disclosure" id="linkDisclosure">
+        <summary>Have a verification link? (optional)</summary>
+        <div class="link-row">
+          <input id="linkInput" class="link-input" type="password" placeholder="https://proofcam.me/r/...#s=..." autocomplete="off" spellcheck="false" />
+          <button type="button" class="mini-btn" id="toggleLinkVisibilityBtn">Show</button>
+        </div>
+      </details>
+
+      <button type="button" class="cta-primary" id="verifyOfflineBtn" disabled>Verify Offline</button>
+      <button type="button" class="cta-cancel hidden" id="cancelVerifyBtn">Verifying Offline… Tap to Cancel</button>
+    </section>
+
+    <div class="error-box hidden" id="errorBox" role="alert"></div>
+
+    <section class="ticket-card hidden" id="resultCard" data-tone="neutral" aria-live="polite">
+      <div class="ticket-top">
+        <span class="ticket-kicker" id="ticketKicker">🛡 PROOFCAM PASSPORT</span>
+        <span class="ticket-offline-badge">OFFLINE</span>
+      </div>
+
+      <div class="proof-inside-pill hidden" id="proofInsideBadge">✓ Proof included in this file</div>
+
+      <img class="ticket-preview hidden" id="resultPreviewImg" alt="Local preview" />
+      <video class="ticket-preview hidden" id="resultPreviewVideo" controls playsinline preload="metadata"></video>
+
+      <h2 class="ticket-verdict-title" id="resultTitle" tabindex="-1"></h2>
+      <p class="ticket-verdict-desc" id="resultDesc"></p>
+
+      <div class="creator-box hidden" id="creatorBox">
+        <div class="creator-kicker" id="creatorKicker">VERIFIED CREATOR</div>
+        <div class="creator-handle" id="creatorHandle"></div>
+        <div class="creator-note" id="creatorNote"></div>
+      </div>
+
+      <div class="timeline-box hidden" id="timelineBox" aria-label="Sampled video timeline">
+        <div class="timeline-header">
+          <span id="timelineRangeLabel"></span>
+          <span id="timelineCountLabel"></span>
+        </div>
+        <div class="timeline-bar hidden" id="timelineBar">
+          <div class="timeline-bar-fill" id="timelineBarFill"></div>
+        </div>
+        <div class="timeline-pills" id="timelinePills"></div>
+        <div class="timeline-detail hidden" id="timelineDetail"></div>
+      </div>
+
+      <ul class="evidence-bullets" id="evidenceBullets"></ul>
+
+      <details class="tech-details" id="techDetails">
+        <summary>Technical details ▾</summary>
+        <dl class="tech-grid" id="techGrid"></dl>
+      </details>
+
+      <button type="button" class="slot-btn hidden" id="pasteLinkActionBtn">Paste verification link</button>
+      <button type="button" class="cta-primary" id="verifyAnotherBtn">Check another photo or video</button>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    <span>No account · No media uploads · Verified locally on this device</span>
+    <span> · </span>
+    <a href="/">Online Verifier ↗</a>
+    <span> · </span>
+    <a href="/privacy/">Privacy</a>
+    <span> · </span>
+    <a href="/support/">Support</a>
+  </footer>
+</div>
+
+<script type="module" src="/offline/bootstrap.js"></script>
+</body>
+</html>

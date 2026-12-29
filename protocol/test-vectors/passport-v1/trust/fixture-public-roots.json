@@ -1,0 +1,33 @@
+{
+  "schema": "proofcam.fixture_trust_roots.v1",
+  "environment": "development",
+  "allowed_log_ids": [
+    "proofcam-fixture-log-v1"
+  ],
+  "service_roots": {
+    "533e1ff26a922b327ac076925113372f": {
+      "key_id_hex": "533e1ff26a922b327ac076925113372f",
+      "label": "Synthetic Fixture Root #1",
+      "is_development_root": true,
+      "pubkey_sec1_hex": "049e1774010ae01fd72c022620feac02758918781a8ac7138fd3cad0916ec92dbdc9629cee6572452931e5227ccef9947818c387f6710e4394f2af33ef0f5bfe75"
+    },
+    "b236849dd53b55b3a7ee5548bbbcbc8f": {
+      "key_id_hex": "b236849dd53b55b3a7ee5548bbbcbc8f",
+      "label": "Synthetic Fixture Root #2 (Rotated)",
+      "is_development_root": true,
+      "pubkey_sec1_hex": "04e8302584b23181fd6861503c107f04fa1d81ad550370acf6cf0a4963996cfd9499d647b3696b4cb9486d62ce37546abfc9523d928556422122b236acaa38473a"
+    }
+  },
+  "trusted_witnesses": {
+    "843522968e334496e93f241f1d9e9345": {
+      "witness_key_id_hex": "843522968e334496e93f241f1d9e9345",
+      "label": "Synthetic Witness Alpha",
+      "pubkey_sec1_hex": "049817745e923e8a3fff335e74f43216aefe241af7429fe16923b385cff40affe315508592572b701ccccf4dcc8e48cf741d679b3b8e6d6faa6557a1309e7bf34d"
+    },
+    "24172890d424d71cb3a80b92e7d8dcb5": {
+      "witness_key_id_hex": "24172890d424d71cb3a80b92e7d8dcb5",
+      "label": "Synthetic Witness Beta",
+      "pubkey_sec1_hex": "04b1535fb84ac1ec804db64dd449e6542bfb3160abbca13d17387d807056b3825ddf120b29947cad4d552da267cc2118cffc69b7391a9121267eab346f9e196e5e"
+    }
+  }
+}

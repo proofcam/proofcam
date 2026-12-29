@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "environment": "production",
+  "log_id": "proofcam-log-prod-v1",
+  "log_url": "https://proofcam.me",
+  "fail_closed": true,
+  "notes": "Intentionally empty until ProofCam Production Root Key #1 is formally provisioned. Production nodes MUST fail closed until an active root is configured.",
+  "roots": []
+}

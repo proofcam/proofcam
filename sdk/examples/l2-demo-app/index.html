@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProofCam Workbench — Independent L2 Reference App</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<main class="wrap">
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand">ProofCam Workbench</div>
+      <div class="brand-sub">Independent L2 reference application · powered by <code>sdk/index.mjs</code></div>
+    </div>
+    <span class="env-badge dev" id="envBadge">DEVELOPMENT</span>
+  </header>
+
+  <div class="dev-banner" id="devBanner" role="note">
+    <strong>DEVELOPMENT MODE</strong> — Demonstration trust keys are enabled. Results do not establish production ProofCam registration.
+  </div>
+
+  <div class="unprovisioned-banner hidden" id="unprovisionedBanner" role="alert">
+    <strong>No trust roots configured for this environment.</strong> Verification is disabled until independent public service root keys are provisioned in <code>ProofCamL1Client({ trustRegistry })</code>.
+  </div>
+
+  <h1>Verify media locally</h1>
+  <p class="sub">An independent source-available L2 verifier consuming ProofCam's public L1 SDK — online, via blind mirror, or 100% offline with a Passport.</p>
+
+  <section class="card" id="verifierCard">
+    <div class="intake-grid">
+      <div class="intake-slot">
+        <div class="slot-kicker">01 · CHOOSE MEDIA</div>
+        <label class="dropzone" id="dropzone" for="mediaInput">
+          <input class="sr-only" id="mediaInput" type="file" accept="image/*,video/*" />
+          <span class="drop-title">Photo or video</span>
+          <span class="drop-sub">Drop here or choose a file<span class="desktop-only-hint"> · Paste (⌘V / Ctrl+V)</span></span>
+          <span class="drop-chips" id="mediaLimitsLine">Photos ≤ 25 MiB (24 MP) · Videos ≤ 128 MiB</span>
+          <span class="selected-file hidden" id="selectedFileLabel"></span>
+        </label>
+      </div>
+
+      <div class="intake-slot passport-slot">
+        <div class="slot-kicker">02 · PASSPORT (OPTIONAL · OFFLINE)</div>
+        <div class="passport-box">
+          <label class="passport-label" for="passportInput">Add a <code>.proofcam.json</code> Passport to verify with zero network requests.</label>
+          <input id="passportInput" class="file-input" type="file" accept=".json,application/json,application/vnd.proofcam.passport+json" />
+          <div class="passport-state-line" id="passportStateLine">Online mode — no Passport loaded.</div>
+          <button class="btn btn-secondary btn-compact hidden" id="clearPassportBtn" type="button">Remove Passport</button>
+        </div>
+      </div>
+    </div>
+
+    <label for="shareLinkInput">Optional verification link (<code>#s=</code> stays local)</label>
+    <input id="shareLinkInput" type="text" value="" placeholder="https://proofcam.me/r/...#s=..." autocomplete="off" spellcheck="false" />
+
+    <div class="actions">
+      <button class="btn btn-primary" id="verifyBtn" type="button" disabled>Verify locally →</button>
+      <button class="btn btn-secondary hidden" id="cancelBtn" type="button">Cancel</button>
+    </div>
+
+    <div class="status hidden" id="statusLine" role="status" aria-live="polite"></div>
+
+    <details class="config-details" id="configDetails">
+      <summary>Network &amp; trust configuration</summary>
+      <div class="config-body">
+        <div class="row">
+          <div>
+            <label for="envSelect">Trust Environment</label>
+            <select id="envSelect">
+              <option value="development">development (local golden fixtures)</option>
+              <option value="staging">staging (requires provisioned root)</option>
+              <option value="production">production (fail-closed until provisioned)</option>
+            </select>
+          </div>
+          <div>
+            <label for="primaryUrl">Primary L1 Endpoint</label>
+            <input id="primaryUrl" type="url" value="" placeholder="https://proofcam.me" />
+          </div>
+        </div>
+        <label for="mirrorUrl">Optional Blind Availability Mirror (<code>/v1/receipts/</code> failover)</label>
+        <input id="mirrorUrl" type="url" value="" placeholder="http://127.0.0.1:7445 (optional)" />
+      </div>
+    </details>
+
+    <div class="privacy-foot">Media stays on this device — zero photo or video bytes uploaded · zero local persistence</div>
+  </section>
+
+  <section class="card hidden" id="resultSection" aria-live="polite">
+    <div class="result-head">
+      <div class="verdict-row">
+        <span class="verdict-dot gray" id="verdictDot" aria-hidden="true"></span>
+        <span class="verdict-headline" id="verdictHeadline">Pending</span>
+      </div>
+      <div class="verdict-badges">
+        <span class="verdict-code" id="resultEnvTag">DEVELOPMENT</span>
+        <span class="verdict-code" id="verdictPill">PENDING</span>
+      </div>
+    </div>
+
+    <div id="creatorLine" class="creator-line"></div>
+    <div id="summaryLine" class="summary-line"></div>
+
+    <!-- H35.3 Interactive Video Evidence Timeline (local Blob preview + SDK-sourced segment inspector) -->
+    <section class="video-workbench hidden" id="videoWorkbenchPanel" aria-label="Interactive video evidence timeline">
+      <div class="video-stage">
+        <video class="preview-video" id="previewVideo" controls playsinline preload="metadata"></video>
+      </div>
+
+      <div class="timeline-header">
+        <span class="timeline-kicker" id="timelineHeading">VIDEO EVIDENCE TIMELINE</span>
+        <span class="timeline-range" id="timelineRangeLabel">00:00 — 00:00</span>
+      </div>
+
+      <div class="timeline-bar" id="videoTimelineBar" role="group" aria-label="Sampled video evidence segments"></div>
+      <div class="timeline-legend" id="videoTimelineLegend"></div>
+      <div class="video-audio-notice" id="videoAudioNotice"></div>
+
+      <div class="timeline-inspector hidden" id="timelineInspector" aria-live="polite">
+        <div class="inspector-thumb-wrap">
+          <canvas class="inspector-thumb" id="segmentThumbCanvas" width="192" height="108" aria-label="Selected segment preview frame"></canvas>
+          <div class="inspector-thumb-status" id="inspectorThumbStatus">Loading sampled frame…</div>
+        </div>
+        <div class="inspector-meta">
+          <div class="inspector-title-row">
+            <strong id="inspectorTitle">Segment 00:00</strong>
+            <span class="inspector-badge" id="inspectorBadge">Matched</span>
+          </div>
+          <div class="inspector-times" id="inspectorTimes"></div>
+          <details class="inspector-metrics" id="inspectorMetricsDetails">
+            <summary>SDK segment metrics</summary>
+            <div class="inspector-metrics-body" id="inspectorMetricsBody"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <div class="findings-list" id="findingsGrid"></div>
+
+    <div class="notice-box hidden" id="warningBox"></div>
+    <div id="sourceLine" class="source-line"></div>
+
+    <details class="dev-json">
+      <summary>Developer JSON</summary>
+      <pre id="devJsonPre"></pre>
+    </details>
+  </section>
+</main>
+
+<div class="mobile-verify-bar hidden" id="mobileVerifyBar" aria-label="Quick local verification">
+  <div class="mobile-bar-meta" id="mobileBarMeta">Ready to verify locally</div>
+  <button class="btn btn-primary btn-compact" id="mobileVerifyBtn" type="button">Verify locally →</button>
+</div>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProofCam Node — Observatory</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="/dashboard.css" />
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <div class="brand-lockup">
+      <div class="logo">ProofCam Observatory</div>
+      <div class="tagline">Help keep ProofCam independently checkable</div>
+    </div>
+    <span class="tag" id="modeTag">LOOPBACK · WITNESS</span>
+  </header>
+
+  <section class="status-card checking" id="statusCard" aria-live="polite">
+    <div class="status-row">
+      <span class="dot" id="statusDot" aria-hidden="true"></span>
+      <div>
+        <div class="headline" id="headline">Checking the public record…</div>
+        <div class="subline" id="subline">Verifying signed checkpoints and append-only history locally</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn butter" type="button" id="syncBtn">Sync now</button>
+      <button class="btn" type="button" id="pauseBtn">Pause</button>
+    </div>
+  </section>
+
+  <section class="card alert-card hidden" id="equivocationCard" role="alert">
+    <div class="section-title danger">CONFLICTING SIGNED HISTORIES PRESERVED</div>
+    <p class="alert-copy">Cryptographic proof of equivocation has been permanently saved in local storage.</p>
+    <div class="list" id="equivocationList"></div>
+  </section>
+
+  <section class="role-grid">
+    <article class="role-tile" id="witnessTile">
+      <div class="role-head">
+        <span class="role-pill mint" id="witnessBadge">Witness</span>
+        <span class="role-meta" id="witnessCheckpoints">0 checkpoints</span>
+      </div>
+      <div class="role-count" id="witnessedRecords">0</div>
+      <div class="role-unit">records checked</div>
+      <div class="role-foot" id="witnessSummary">Checking history...</div>
+    </article>
+
+    <article class="role-tile" id="mirrorTile">
+      <div class="role-head">
+        <span class="role-pill iris" id="mirrorBadge">Mirror</span>
+        <span class="role-meta" id="mirrorDisk">Not enabled</span>
+      </div>
+      <div class="role-count" id="mirrorRecords">—</div>
+      <div class="role-unit" id="mirrorUnit">opt-in evidence cache</div>
+      <div class="role-foot" id="mirrorSummary">Witness-only mode</div>
+    </article>
+  </section>
+
+  <div class="privacy-banner">
+    <span class="privacy-pill">ZERO MEDIA</span>
+    <span id="privacyStatement">No photos or videos stored — only signed checkpoints and anonymous receipt commitments.</span>
+  </div>
+
+  <section class="mirror-share hidden" id="mirrorShareCard">
+    <div>
+      <div class="mirror-share-title">Local mirror address</div>
+      <div class="mirror-share-sub">Works on this computer only. Remote availability requires separate, deliberate configuration.</div>
+      <code class="mirror-url-code" id="mirrorUrlText"></code>
+    </div>
+    <button class="btn butter" type="button" id="copyMirrorBtn">Copy local mirror address</button>
+  </section>
+
+  <section class="peer-strip" id="peerStrip">
+    <div>
+      <div class="peer-title">Independent Peer Cross-Checks</div>
+      <div class="peer-sub" id="peerSummary">0 peers configured — verifying observed history locally.</div>
+    </div>
+    <span class="peer-count" id="peerCountBadge">0 peers</span>
+  </section>
+
+  <details class="card accordion">
+    <summary>Network details &amp; peer witnesses</summary>
+    <div class="accordion-body">
+      <div class="kv-grid" id="identityGrid"></div>
+      <div class="section-title spaced">PEER WITNESSES (SPLIT-VIEW DETECTION)</div>
+      <div class="list" id="peerList"></div>
+    </div>
+  </details>
+
+  <details class="card accordion">
+    <summary>Privacy &amp; storage</summary>
+    <div class="accordion-body">
+      <div class="kv-grid" id="storageGrid"></div>
+    </div>
+  </details>
+
+  <details class="card accordion">
+    <summary>View signed checkpoint &amp; diagnostics</summary>
+    <div class="accordion-body">
+      <div class="kv-grid" id="checkpointGrid"></div>
+      <div class="diag-actions">
+        <button class="btn" type="button" id="exportDiagBtn" disabled>Download sanitized diagnostics (.json)</button>
+      </div>
+    </div>
+  </details>
+</div>
+<script type="module" src="/dashboard.js"></script>
+</body>
+</html>

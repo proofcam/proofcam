@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" id="robotsMeta" />
+<title>Proofile — proofcam</title>
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <a class="brand-link" href="/">
+    <img class="brand-mark" src="/assets/brand/proofcam-mark.svg" alt="" width="36" height="36" />
+    <span>proofcam</span>
+    <span class="beta-chip">BETA</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a class="nav-hide-mobile" href="/">Verify</a>
+    <a class="nav-hide-mobile" href="/network">Open network</a>
+    <a class="nav-cta" href="/creator">Proofile Studio ↗</a>
+  </nav>
+</header>
+
+<main class="page-shell">
+  <section class="profile-stage" id="profileLoading" role="status" aria-live="polite">
+    <div class="surface-card profile-card">
+      <div class="creator-hdr">LOADING PROOFILE…</div>
+      <p class="creator-hint">Checking public ProofCam Proofile directory.</p>
+    </div>
+  </section>
+
+  <section class="profile-stage hidden" id="profileCardSection" aria-live="polite">
+    <div class="surface-card profile-card">
+      <div class="profile-top">
+        <div class="profile-avatar" id="profileAvatar" aria-hidden="true">PC</div>
+        <div class="profile-identity">
+          <div class="hero-sticker mint" id="profileBadge">OPT-IN PUBLIC PROOFILE</div>
+          <h1 id="profileHandle">@handle</h1>
+          <p class="profile-display-name" id="profileDisplayName"></p>
+        </div>
+      </div>
+
+      <div class="profile-verified-wrap hidden" id="profileVerifiedAccountsWrap">
+        <div class="creator-hdr">CONFIRMED ACCOUNTS</div>
+        <div class="profile-verified-accounts" id="profileVerifiedAccounts"></div>
+      </div>
+
+      <p class="creator-hint">Have a photo or video claiming to be from this Proofile? Check it locally on your device — zero image or video bytes are ever uploaded.</p>
+
+      <div class="profile-cta-row">
+        <a class="action-primary" id="verifyCreatorPhotoBtn" href="/">Verify a photo or video</a>
+        <button class="action-secondary" type="button" id="copyProfileLinkBtn">Share Proofile</button>
+        <button class="action-secondary" type="button" id="toggleProfileQrBtn" aria-expanded="false">QR code</button>
+      </div>
+
+      <div class="profile-qr-panel hidden" id="profileQrPanel" aria-label="Scannable Proofile QR code">
+        <canvas class="profile-qr-canvas" id="profileQrCanvas" width="220" height="220"></canvas>
+        <div class="profile-qr-caption" id="profileQrCaption">proofcam.me/@handle</div>
+      </div>
+
+      <div class="profile-links-wrap">
+        <div class="creator-hdr">OFFICIAL LINKS</div>
+        <div class="profile-links-list" id="profileLinksList"></div>
+      </div>
+
+      <div class="profile-how-box">
+        <h3>How to verify photos &amp; videos</h3>
+        <p class="creator-hint">Choose a photo or video you've received. ProofCam checks it locally against its signed capture record — with zero uploads.</p>
+        <a class="action-secondary" href="/demo/">Try an example →</a>
+      </div>
+
+      <div class="privacy-pill">
+        <span aria-hidden="true">🔒</span>
+        <div><strong>Zero-gallery privacy:</strong> ProofCam never hosts a public gallery of photos, device keys, or capture counts.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="profile-stage hidden" id="profileNotFoundSection" aria-live="polite">
+    <div class="surface-card profile-card">
+      <div class="hero-sticker">NOT AVAILABLE</div>
+      <h1>Proofile not found</h1>
+      <p class="creator-hint">This handle does not have a public ProofCam Proofile enabled. Many people keep their Proofile private and only verify individual captures directly.</p>
+      <div class="profile-cta-row">
+        <a class="action-primary" href="/">Verify a photo or video</a>
+        <a class="action-secondary" href="/creator">Proofile Studio</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span><strong>proofcam</strong> · Open-source zero-upload media provenance</span>
+  <span><a href="/">Verify a photo</a> · <a href="/network">Open network</a> · <a href="/creator">Proofile Studio</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/report/">Report this Proofile</a></span>
+</footer>
+
+<script type="module" src="/profile/profile.js"></script>
+</body>
+</html>

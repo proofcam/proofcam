@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "photo_watermark_schemes": [
+    "proofcam-dct-norm512-v1",
+    "proofcam-tilewm-v2.1"
+  ],
+  "photo_descriptor_algorithms": [
+    "proofcam-msgrid-v2",
+    "proofcam-msgrid-v2.2"
+  ],
+  "video_watermark_schemes": [
+    "proofcam-tilewm-v2.1-video"
+  ],
+  "video_policy_versions": [
+    1
+  ],
+  "depth_policy_versions": [
+    1,
+    2
+  ]
+}

@@ -1,0 +1,22 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Protocol specification documents in `protocol/*.md` are made available under the
+Creative Commons Attribution 4.0 International Public License (CC BY 4.0).
+
+Full canonical legal code:
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Summary of permissions:
+- Share — copy and redistribute the protocol specifications in any medium or format.
+- Adapt — remix, transform, and build upon the specifications for any purpose, even commercially.
+
+Under the following terms:
+- Attribution — You must give appropriate credit to the ProofCam Project, provide a link to
+  the license, and indicate if changes were made. You may do so in any reasonable manner,
+  but not in any way that suggests the ProofCam Project endorses you or your use.
+- No additional restrictions — You may not apply legal terms or technological measures that
+  legally restrict others from doing anything the license permits.
+
+Notice: Software source code, reference implementations, SDKs, tests, and schemas in this
+repository are licensed separately under the Apache License, Version 2.0 (see root `LICENSE`).
+Trademarks and brand assets remain reserved under `TRADEMARK.md`.

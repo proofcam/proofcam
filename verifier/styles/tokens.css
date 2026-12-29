@@ -1,0 +1,52 @@
+/* ProofCam H13 Official Design System — "Film Candy" (Lead Design: GPT-6.3-Astra) */
+:root {
+  /* Foundations */
+  --paper: #FFFAEF;
+  --surface: #FFFFFF;
+  --ink: #201C32;
+  --ink-secondary: #514D61;
+
+  /* Brand */
+  --brand: #5037CF;
+  --brand-hover: #412BB3;
+
+  /* Decorative colors */
+  --butter: #FFD84A;
+  --raspberry: #FA95C9;
+  --mint: #A6E9D5;
+  --sky: #B5CDFF;
+  --apricot: #FFAA68;
+
+  /* Verification states */
+  --exact-bg: #DFF7E8;
+  --exact-ink: #106447;
+
+  --match-bg: #E3ECFF;
+  --match-ink: #254BA9;
+
+  --warning-bg: #FFF0CF;
+  --warning-ink: #814600;
+
+  --unknown-bg: #F0EDF5;
+  --unknown-ink: #514D61;
+
+  --danger-bg: #FFE5E9;
+  --danger-ink: #952C45;
+
+  /* Structure */
+  --outline: #201C32;
+  --divider: #DED8E5;
+
+  --radius-small: 12px;
+  --radius-medium: 20px;
+  --radius-large: 30px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 5px 0 #201C32;
+  --shadow-button: 0 3px 0 #201C32;
+
+  /* Zero-external-origin geometric & editorial font stack */
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Plus Jakarta Sans", "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
