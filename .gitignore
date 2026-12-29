@@ -1,5 +1,6 @@
 .venv/
 browser-extension/dist/
+verifier/assets/extensions/
 __pycache__/
 *.pyc
 .DS_Store

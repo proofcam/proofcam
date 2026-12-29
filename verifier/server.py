@@ -108,6 +108,11 @@ STATIC_FILES = {
     "/assets/videos/telegram-howto.webm": ("assets/videos/telegram-howto.webm", "video/webm"),
     "/assets/videos/telegram-howto-poster.png": ("assets/videos/telegram-howto-poster.png", "image/png"),
     "/assets/videos/telegram-howto.en.vtt": ("assets/videos/telegram-howto.en.vtt", "text/vtt; charset=utf-8"),
+    "/assets/extensions/proofcam-chrome-v1.0.0.zip": ("assets/extensions/proofcam-chrome-v1.0.0.zip", "application/zip"),
+    "/assets/extensions/proofcam-firefox-v1.0.0.zip": ("assets/extensions/proofcam-firefox-v1.0.0.zip", "application/zip"),
+    "/extension": ("extension/index.html", "text/html; charset=utf-8"),
+    "/extension/": ("extension/index.html", "text/html; charset=utf-8"),
+    "/extension/index.html": ("extension/index.html", "text/html; charset=utf-8"),
     "/how-it-works": ("how-it-works/index.html", "text/html; charset=utf-8"),
     "/how-it-works/": ("how-it-works/index.html", "text/html; charset=utf-8"),
     "/how-it-works/index.html": ("how-it-works/index.html", "text/html; charset=utf-8"),
@@ -313,7 +318,14 @@ def make_verifier_handler(
             if not head_only:
                 self.wfile.write(body)
 
-        def _send_static_bytes(self, body: bytes, content_type: str, *, head_only: bool = False) -> None:
+        def _send_static_bytes(
+            self,
+            body: bytes,
+            content_type: str,
+            *,
+            extra_headers: dict[str, str] | None = None,
+            head_only: bool = False,
+        ) -> None:
             total = len(body)
             range_hdr = "" if head_only else (self.headers.get("Range") or "").strip()
             if range_hdr and total > 0:
@@ -365,11 +377,14 @@ def make_verifier_handler(
                     head_only=head_only,
                 )
                 return
+            headers = {"Accept-Ranges": "bytes"}
+            if extra_headers:
+                headers.update(extra_headers)
             self._send(
                 body,
                 content_type,
                 status=200,
-                extra_headers={"Accept-Ranges": "bytes"},
+                extra_headers=headers,
                 head_only=head_only,
             )
 
@@ -535,7 +550,12 @@ def make_verifier_handler(
                 return
             if path in STATIC_FILES:
                 body, mime = self._read_static_asset_bytes(path)
-                self._send_static_bytes(body, mime, head_only=True)
+                extra = (
+                    {"Content-Disposition": f'attachment; filename="{Path(path).name}"'}
+                    if mime == "application/zip"
+                    else None
+                )
+                self._send_static_bytes(body, mime, extra_headers=extra, head_only=True)
                 return
             if path.startswith("/@"):
                 cand_handle = path[2:].strip("/")
@@ -588,7 +608,12 @@ def make_verifier_handler(
 
             if path in STATIC_FILES:
                 body, mime = self._read_static_asset_bytes(path)
-                self._send_static_bytes(body, mime)
+                extra = (
+                    {"Content-Disposition": f'attachment; filename="{Path(path).name}"'}
+                    if mime == "application/zip"
+                    else None
+                )
+                self._send_static_bytes(body, mime, extra_headers=extra)
                 return
 
             # Serve opt-in public creator profile pages `/@<handle>` (default noindex until profile opts into indexing)

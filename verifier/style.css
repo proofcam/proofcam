@@ -944,8 +944,12 @@ summary {
 
 .discovery-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
+}
+
+.discovery-grid.two-col {
+  grid-template-columns: repeat(2, 1fr);
 }
 
 .discovery-card {
@@ -960,7 +964,30 @@ summary {
 }
 
 .discovery-card.butter { background: var(--butter); }
+.discovery-card.sky { background: #B5CDFF; }
 .discovery-card.mint { background: var(--mint); }
+
+.hero-sticker.sky { background: #B5CDFF; }
+
+.ext-sha {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  word-break: break-all;
+  opacity: 0.88;
+}
+
+.ext-install-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 760px) {
+  .discovery-grid, .discovery-grid.two-col, .ext-install-grid {
+    grid-template-columns: 1fr;
+  }
+}
 
 .discovery-badge {
   padding: 3px 10px;

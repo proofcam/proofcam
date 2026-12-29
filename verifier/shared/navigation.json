@@ -30,6 +30,7 @@
         { "label": "Verify", "href": "/" },
         { "label": "Try the demo", "href": "/demo/" },
         { "label": "Offline App", "href": "/offline/" },
+        { "label": "Browser Extension", "href": "/extension/" },
         { "label": "Telegram Mini App ↗", "href": "https://t.me/proofcamverifybot/verify" },
         { "label": "How it works", "href": "/how-it-works/" }
       ]
@@ -71,6 +72,7 @@
     { "path": "terms/index.html", "active": null },
     { "path": "support/index.html", "active": null },
     { "path": "delete-account/index.html", "active": null },
-    { "path": "report/index.html", "active": null }
+    { "path": "report/index.html", "active": null },
+    { "path": "extension/index.html", "active": null }
   ]
 }
