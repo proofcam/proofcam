@@ -86,6 +86,7 @@ const videoAudioRow = document.getElementById("videoAudioRow");
 const creatorBox = document.getElementById("creatorBox");
 const creatorMismatchAlert = document.getElementById("creatorMismatchAlert");
 const creatorHandle = document.getElementById("creatorHandle");
+const creatorSocialGroup = document.getElementById("creatorSocialGroup");
 const creatorCta = document.getElementById("creatorCta");
 const captureEvidenceBox = document.getElementById("captureEvidenceBox");
 const captureEvidenceHdr = document.getElementById("captureEvidenceHdr");
@@ -465,13 +466,39 @@ function renderResult(runId, { tone, icon, title, desc, creator, physicalEvidenc
   if (creator && creator.handle) {
     creatorBox.classList.remove("hidden");
     const creatorHdrEl = creatorBox.querySelector(".creator-hdr");
+    const confirmedSocials = Array.isArray(creator.verifiedSocialAccounts) ? creator.verifiedSocialAccounts : [];
     if (creatorHdrEl) {
-      const hasLinks = Array.isArray(creator.officialLinks) && creator.officialLinks.length > 0;
-      creatorHdrEl.textContent = (!hasLinks && creator.verificationMethod === "apple_app_attest_native_v1")
-        ? "PROOFCAM ACCOUNT (DEVICE REGISTERED · NO CONNECTED SOCIALS)"
-        : "VERIFIED CREATOR ATTRIBUTION (SIGNED BINDING)";
+      creatorHdrEl.textContent = "SIGNED BY";
     }
     creatorHandle.textContent = `✓ ${creator.handle}${creator.displayName ? ` (${creator.displayName})` : ""}`;
+    if (creatorSocialGroup) {
+      creatorSocialGroup.replaceChildren();
+      creatorSocialGroup.classList.remove("hidden");
+      if (confirmedSocials.length > 0) {
+        const kicker = document.createElement("div");
+        kicker.className = "creator-social-kicker";
+        kicker.textContent = "CONFIRMED AT REGISTRATION";
+        const row = document.createElement("div");
+        row.className = "creator-social-pills";
+        for (const acct of confirmedSocials) {
+          const pill = document.createElement("a");
+          pill.className = acct.provider === "x" ? "creator-social-pill x" : "creator-social-pill bluesky";
+          pill.href = acct.url;
+          pill.target = "_blank";
+          pill.rel = "noopener noreferrer";
+          const provLabel = acct.provider === "x" ? "X" : "Bluesky";
+          const displayUser = acct.username.startsWith("@") ? acct.username : `@${acct.username}`;
+          pill.textContent = `✓ ${provLabel} · ${displayUser}`;
+          row.append(pill);
+        }
+        creatorSocialGroup.append(kicker, row);
+      } else {
+        const neutral = document.createElement("span");
+        neutral.className = "creator-social-pill neutral";
+        neutral.textContent = "No social confirmation recorded for this capture.";
+        creatorSocialGroup.append(neutral);
+      }
+    }
     if (creatorMismatchAlert) {
       if (expectedCreatorHandle && creator.handle.toLowerCase() !== expectedCreatorHandle.toLowerCase()) {
         creatorMismatchAlert.textContent = `Different creator found: You started checking a photo attributed to ${expectedCreatorHandle}. This signed capture is registered to ${creator.handle}.`;
@@ -491,6 +518,10 @@ function renderResult(runId, { tone, icon, title, desc, creator, physicalEvidenc
   } else {
     creatorBox.classList.add("hidden");
     creatorHandle.textContent = "";
+    if (creatorSocialGroup) {
+      creatorSocialGroup.replaceChildren();
+      creatorSocialGroup.classList.add("hidden");
+    }
     creatorCta.classList.add("hidden");
     creatorCta.removeAttribute("href");
     if (creatorMismatchAlert) {

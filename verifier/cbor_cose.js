@@ -511,11 +511,69 @@ export async function verifyAnchoredBundle({
     throw new Error(`Unknown receipt visibility: ${String(vis)}`);
   }
 
+function validateVerifiedSocialAccounts(raw, registeredAtIso) {
+  if (!Array.isArray(raw)) return [];
+  const regMs = typeof registeredAtIso === "string" ? Date.parse(registeredAtIso) : NaN;
+  const seenProviders = new Set();
+  const out = [];
+  for (const item of raw) {
+    if (out.length >= 4) break;
+    const get = (k) => (item instanceof Map ? item.get(k) : (item && typeof item === "object" ? item[k] : undefined));
+    const provider = String(get("provider") || "").trim().toLowerCase();
+    const username = String(get("username") || "").trim();
+    const urlStr = String(get("url") || "").trim();
+    const verifiedAt = String(get("verified_at") || "").trim();
+    const assuranceExpiresAt = String(get("assurance_expires_at") || "").trim();
+    if (!provider || (provider !== "x" && provider !== "bluesky")) continue;
+    if (seenProviders.has(provider)) continue;
+
+    // Strict canonical username & exact provider URL template checks (no query/fragment/credentials!)
+    let expectedUrl = "";
+    if (provider === "x") {
+      if (!/^[A-Za-z0-9_]{1,15}$/.test(username)) continue;
+      expectedUrl = `https://x.com/${username}`;
+    } else if (provider === "bluesky") {
+      const lowUser = username.toLowerCase();
+      if (lowUser.length < 3 || lowUser.length > 253 || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(lowUser)) continue;
+      expectedUrl = `https://bsky.app/profile/${lowUser}`;
+    }
+    try {
+      const parsed = new URL(urlStr);
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.search || parsed.hash) continue;
+      if (urlStr.toLowerCase() !== expectedUrl.toLowerCase()) continue;
+    } catch {
+      continue;
+    }
+
+    // Temporal honesty: verified_at <= registered_at < assurance_expires_at
+    const verMs = Date.parse(verifiedAt);
+    const expMs = Date.parse(assuranceExpiresAt);
+    if (!Number.isFinite(verMs) || !Number.isFinite(expMs) || verMs >= expMs) continue;
+    if (Number.isFinite(regMs) && (verMs > regMs || regMs >= expMs)) continue;
+
+    seenProviders.add(provider);
+    out.push({
+      provider,
+      username,
+      url: expectedUrl,
+      verifiedAt,
+      assuranceExpiresAt,
+      confirmedAtRegistration: true,
+    });
+  }
+  out.sort((a, b) => a.provider.localeCompare(b.provider));
+  return out;
+}
+
   // 4. Construct verified creator attribution strictly from signed CreatorBindingV1
   const verifiedCreator = {
     handle: String(binding.get("verified_handle") || ""),
     displayName: String(binding.get("display_name") || ""),
     officialLinks: validateHttpsLinks(binding.get("verified_official_links")),
+    verifiedSocialAccounts: validateVerifiedSocialAccounts(
+      binding.get("verified_social_accounts"),
+      acceptance.get("registered_at")
+    ),
     verificationMethod: String(binding.get("verification_method") || ""),
     isTestFixture: Boolean(
       binding.get("is_test_fixture") || trustedBindingRoot.isTestRoot || trustedAccRoot.isTestRoot

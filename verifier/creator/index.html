@@ -79,7 +79,7 @@
             <input type="checkbox" id="studioPublicToggle" />
             <span>Enable public Proofile page</span>
           </label>
-          <p class="creator-hint">Public Proofiles remain non-indexable (<code>noindex</code>) by search engines during beta.</p>
+          <p class="creator-hint">Public Proofiles can be shared by link. We ask search engines not to index them.</p>
           <div class="profile-cta-row">
             <button class="action-primary" type="button" id="saveVisibilityBtn">Save visibility</button>
             <button class="action-secondary hidden" type="button" id="copyPublicProfileLinkBtn">Copy Proofile link</button>
@@ -208,11 +208,14 @@
       </ol>
 
       <article class="surface-card form-stack studio-onboard-card">
-        <h2>Let's claim your handle.</h2>
-        <p class="creator-hint">Confirm X, Bluesky, or your website with a quick verification post — no password required.</p>
-        <div class="studio-beta-note">
-          <strong>iPhone beta note:</strong> You'll need the ProofCam beta app (TestFlight) on iPhone to enter your private invite and finish setup.
+        <h2>Create your Proofile.</h2>
+        <div class="studio-iphone-start-card" id="studioIphoneStartCard">
+          <strong>Start on your iPhone.</strong>
+          <p>Open ProofCam and choose your @handle to create your Proofile. No social account required.</p>
+          <p class="studio-iphone-start-sub">Prefer to confirm a connected account first? Start below with X, Bluesky, or your website, then finish setup on your iPhone.</p>
         </div>
+
+        <div class="studio-or-divider" role="separator"><span>Or start with a connected account</span></div>
 
         <div class="mode-tabs three-col" role="tablist" aria-label="Onboarding verification method">
           <button class="mode-tab active" type="button" role="tab" id="tabOnboardX" aria-selected="true">X / Twitter</button>
@@ -312,21 +315,21 @@
     </div>
   </section>
 
-  <section class="film-section" aria-label="Creator quickstart film: Snap. Sign. Own Your Credit.">
+  <section class="film-section" aria-label="Proofile quickstart film: Make it yours.">
     <div class="film-card">
       <div class="film-header">
-        <h2>Snap. Sign. Own Your Credit.</h2>
-        <span class="film-meta">30 SEC · CREATOR QUICKSTART · WITH SOUND</span>
+        <h2>Make it yours.</h2>
+        <span class="film-meta">0:18 · IPHONE QUICKSTART · WITH SOUND</span>
       </div>
-      <p class="creator-hint">Adjust lighting and vignette, add your locked @handle watermark or keep the frame clean, and save or share signed originals in one tap.</p>
-      <video class="film-player" controls playsinline preload="none" width="1280" height="720" poster="/assets/videos/tutorial-creator-poster.png?v=h43">
-        <source src="/assets/videos/tutorial-creator.webm?v=h43" type="video/webm" />
-        <source src="/assets/videos/tutorial-creator.mp4?v=h43" type="video/mp4" />
-        <track kind="captions" srclang="en" label="English" src="/assets/videos/tutorial-creator.en.vtt?v=h43" default />
+      <p class="creator-hint">Choose your handle, optionally connect a social account, and sign your first photo.</p>
+      <video class="film-player" controls playsinline preload="none" width="1280" height="720" poster="/assets/videos/tutorial-creator-poster.png?v=h83">
+        <source src="/assets/videos/tutorial-creator.webm?v=h83" type="video/webm" />
+        <source src="/assets/videos/tutorial-creator.mp4?v=h83" type="video/mp4" />
+        <track kind="captions" srclang="en" label="English" src="/assets/videos/tutorial-creator.en.vtt?v=h83" default />
       </video>
       <details class="film-transcript">
-        <summary>Read tutorial transcript ▾</summary>
-        <p>“Your work deserves your name. Open the camera. Catch the moment. Make it yours. Add your creator handle. Choose your format. Keep the proof inside your file. Share your work. Keep your credit connected. Snap. Sign. Own your credit.”</p>
+        <summary>Read quickstart transcript ▾</summary>
+        <p>[Upbeat 128 BPM D-major groove with soft keyboard ticks.] “Pick a handle. Add your name. That's your Proofile.” “Do I need socials?” “Nope. Connect X or Bluesky for a confirmed badge, or skip it. Open the camera. Take your first shot. Signed by you.” [PROOFCAM · Yours. Proven. · proofcam.me]</p>
       </details>
     </div>
   </section>

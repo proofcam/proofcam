@@ -72,6 +72,54 @@ public enum ProofCamAcceptanceVerifier {
         public let isDevelopmentRoot: Bool
     }
 
+    public enum SocialProvider: String, Codable, Equatable, Sendable, CaseIterable {
+        case x
+        case bluesky
+
+        public var displayName: String {
+            switch self {
+            case .x: return "X"
+            case .bluesky: return "Bluesky"
+            }
+        }
+    }
+
+    public struct VerifiedSocialAccount: Codable, Equatable, Sendable {
+        public let provider: SocialProvider
+        public let username: String
+        public let profileURL: URL
+        public let verifiedAt: String
+        public let assuranceExpiresAt: String
+
+        internal init(
+            provider: SocialProvider,
+            username: String,
+            profileURL: URL,
+            verifiedAt: String,
+            assuranceExpiresAt: String
+        ) {
+            self.provider = provider
+            self.username = username
+            self.profileURL = profileURL
+            self.verifiedAt = verifiedAt
+            self.assuranceExpiresAt = assuranceExpiresAt
+        }
+
+        /// Canonical watermark attribution line (`X confirmed · @handle` or `Bluesky confirmed · @handle`).
+        public var watermarkLine: String {
+            let clean = username.hasPrefix("@") ? username : "@\(username)"
+            return "\(provider.displayName) confirmed · \(clean)"
+        }
+
+        public func isUnexpired(at now: Date = Date()) -> Bool {
+            guard let ver = ProofCamAcceptanceVerifier.parseISO8601Date(verifiedAt),
+                  let exp = ProofCamAcceptanceVerifier.parseISO8601Date(assuranceExpiresAt) else {
+                return false
+            }
+            return ver < exp && now < exp
+        }
+    }
+
     public struct VerifiedCreatorBinding: Codable, Sendable {
         public let version: Int
         public let bindingID: String
@@ -84,6 +132,35 @@ public enum ProofCamAcceptanceVerifier {
         public let isTestFixture: Bool
         public let serviceKeyIDHex: String
         public let trustRootLabel: String
+        public let verifiedSocialAccounts: [VerifiedSocialAccount]
+
+        public init(
+            version: Int,
+            bindingID: String,
+            creatorIDHex: String,
+            deviceKeyIDHex: String,
+            verifiedHandle: String,
+            displayName: String,
+            issuedAt: String,
+            validUntil: String,
+            isTestFixture: Bool,
+            serviceKeyIDHex: String,
+            trustRootLabel: String,
+            verifiedSocialAccounts: [VerifiedSocialAccount] = []
+        ) {
+            self.version = version
+            self.bindingID = bindingID
+            self.creatorIDHex = creatorIDHex
+            self.deviceKeyIDHex = deviceKeyIDHex
+            self.verifiedHandle = verifiedHandle
+            self.displayName = displayName
+            self.issuedAt = issuedAt
+            self.validUntil = validUntil
+            self.isTestFixture = isTestFixture
+            self.serviceKeyIDHex = serviceKeyIDHex
+            self.trustRootLabel = trustRootLabel
+            self.verifiedSocialAccounts = verifiedSocialAccounts
+        }
     }
 
     public enum VerificationError: LocalizedError {
@@ -305,6 +382,8 @@ public enum ProofCamAcceptanceVerifier {
             throw VerificationError.bindingExpired("\(issuedAt) .. \(validUntil)")
         }
 
+        let verifiedSocials = parseVerifiedSocialAccounts(map["verified_social_accounts"])
+
         return VerifiedCreatorBinding(
             version: 1,
             bindingID: bindingID,
@@ -316,8 +395,63 @@ public enum ProofCamAcceptanceVerifier {
             validUntil: validUntil,
             isTestFixture: isTestFixture,
             serviceKeyIDHex: kidHex,
-            trustRootLabel: trustedRoot.label
+            trustRootLabel: trustedRoot.label,
+            verifiedSocialAccounts: verifiedSocials
         )
+    }
+
+    private static func parseVerifiedSocialAccounts(_ value: CanonicalCBOR.Value?) -> [VerifiedSocialAccount] {
+        guard let value, case .array(let items) = value else { return [] }
+        var seen = Set<SocialProvider>()
+        var out: [VerifiedSocialAccount] = []
+        for item in items.prefix(4) {
+            guard case .map(let pairs) = item else { continue }
+            var dict: [String: CanonicalCBOR.Value] = [:]
+            for (k, v) in pairs {
+                if case .text(let ks) = k { dict[ks] = v }
+            }
+            guard case .text(let rawProv) = dict["provider"],
+                  let provider = SocialProvider(rawValue: rawProv.lowercased()),
+                  !seen.contains(provider),
+                  case .text(let rawUser) = dict["username"],
+                  case .text(let rawURL) = dict["url"],
+                  case .text(let verifiedAt) = dict["verified_at"],
+                  case .text(let expiresAt) = dict["assurance_expires_at"] else {
+                continue
+            }
+            let user = rawUser.trimmingCharacters(in: .whitespacesAndNewlines)
+            let expectedURLString: String
+            switch provider {
+            case .x:
+                guard (1...15).contains(user.count),
+                      user.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_") }) else { continue }
+                expectedURLString = "https://x.com/\(user)"
+            case .bluesky:
+                let low = user.lowercased()
+                guard (3...253).contains(low.count), low.contains("."),
+                      low.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "." || $0 == "-") }) else { continue }
+                expectedURLString = "https://bsky.app/profile/\(low)"
+            }
+            guard rawURL.lowercased() == expectedURLString.lowercased(),
+                  let url = URL(string: expectedURLString),
+                  url.scheme == "https",
+                  url.query == nil,
+                  url.fragment == nil,
+                  let verDate = parseISO8601Date(verifiedAt),
+                  let expDate = parseISO8601Date(expiresAt),
+                  verDate < expDate else {
+                continue
+            }
+            seen.insert(provider)
+            out.append(VerifiedSocialAccount(
+                provider: provider,
+                username: user,
+                profileURL: url,
+                verifiedAt: verifiedAt,
+                assuranceExpiresAt: expiresAt
+            ))
+        }
+        return out.sorted { $0.provider.rawValue < $1.provider.rawValue }
     }
 
     /// Parses strict RFC 3339 / ISO 8601 timestamps with or without fractional seconds.

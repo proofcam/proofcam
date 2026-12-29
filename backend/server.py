@@ -879,21 +879,16 @@ class ProofCamStore:
             issued_iso = utc_iso(now_dt)
             valid_iso = utc_iso(now_dt + timedelta(days=365))
 
-            binding_map = {
-                "v": 1,
-                "binding_id": binding_id,
-                "creator_id": bytes.fromhex(creator_id_hex),
-                "device_key_id": device_key_id,
-                "device_pubkey_sec1": pub_sec1,
-                "verified_handle": creator["verified_handle"],
-                "display_name": creator["display_name"],
-                "verified_official_links": json.loads(creator["official_links_json"]),
-                "verification_method": creator["verification_method"],
-                "issued_at": issued_iso,
-                "valid_until": valid_iso,
-                "is_test_fixture": self.is_dev,
-                "service_signing_key_id": self.service_kid,
-            }
+            binding_map = self._build_creator_binding_map_locked(
+                con=con,
+                creator_row=creator,
+                creator_id_bytes=bytes.fromhex(creator_id_hex),
+                device_key_id=device_key_id,
+                pub_sec1=pub_sec1,
+                binding_id=binding_id,
+                issued_iso=issued_iso,
+                valid_iso=valid_iso,
+            )
             binding_cose = cose_sign1_es256(cbor_canonical(binding_map), self.service_priv, self.service_kid)
 
             con.execute(
@@ -1001,21 +996,16 @@ class ProofCamStore:
             issued_iso = utc_iso(now_dt)
             valid_iso = utc_iso(now_dt + timedelta(days=365))
 
-            binding_map = {
-                "v": 1,
-                "binding_id": binding_id,
-                "creator_id": creator_id,
-                "device_key_id": device_key_id,
-                "device_pubkey_sec1": pub_sec1,
-                "verified_handle": creator["verified_handle"],
-                "display_name": creator["display_name"],
-                "verified_official_links": json.loads(creator["official_links_json"]),
-                "verification_method": creator["verification_method"],
-                "issued_at": issued_iso,
-                "valid_until": valid_iso,
-                "is_test_fixture": self.is_dev,
-                "service_signing_key_id": self.service_kid,
-            }
+            binding_map = self._build_creator_binding_map_locked(
+                con=con,
+                creator_row=creator,
+                creator_id_bytes=creator_id,
+                device_key_id=device_key_id,
+                pub_sec1=pub_sec1,
+                binding_id=binding_id,
+                issued_iso=issued_iso,
+                valid_iso=valid_iso,
+            )
             binding_cose = cose_sign1_es256(cbor_canonical(binding_map), self.service_priv, self.service_kid)
 
             con.execute(
@@ -1381,6 +1371,81 @@ class ProofCamStore:
     # ------------------------------------------------------------------
     # Sprint H9: Creator Lifecycle, Profile Revisions, Multi-Device & Lost-Phone Recovery
     # ------------------------------------------------------------------
+    def _collect_active_verified_social_accounts_locked(
+        self,
+        con: sqlite3.Connection,
+        creator_id_hex: str,
+        now_iso: str,
+    ) -> list[dict[str, str]]:
+        """Collects cryptographically issuable active social confirmations strictly from `creator_social_identities`."""
+        rows = con.execute(
+            """
+            SELECT provider, verified_username, canonical_profile_url, verified_at, assurance_expires_at
+            FROM creator_social_identities
+            WHERE creator_id_hex = ? AND status = 'active'
+            ORDER BY provider ASC, verified_at DESC
+            """,
+            (creator_id_hex,),
+        ).fetchall()
+        out: list[dict[str, str]] = []
+        seen_providers: set[str] = set()
+        for r in rows:
+            prov = str(r["provider"] or "").strip().lower()
+            if prov not in {"x", "bluesky"} or prov in seen_providers:
+                continue
+            username = str(r["verified_username"] or "").strip().lstrip("@")
+            url = str(r["canonical_profile_url"] or "").strip()
+            ver_at = str(r["verified_at"] or "").strip()
+            exp_at = str(r["assurance_expires_at"] or "").strip()
+            if not username or not url or not ver_at or not exp_at:
+                continue
+            # Require unexpired assurance at issuance time
+            if exp_at <= now_iso:
+                continue
+            seen_providers.add(prov)
+            out.append({
+                "provider": prov,
+                "username": username,
+                "url": url,
+                "verified_at": ver_at,
+                "assurance_expires_at": exp_at,
+            })
+        out.sort(key=lambda x: x["provider"])
+        return out
+
+    def _build_creator_binding_map_locked(
+        self,
+        con: sqlite3.Connection,
+        creator_row: sqlite3.Row,
+        creator_id_bytes: bytes,
+        device_key_id: bytes,
+        pub_sec1: bytes,
+        binding_id: str,
+        issued_iso: str,
+        valid_iso: str,
+    ) -> dict[str, Any]:
+        binding_map: dict[str, Any] = {
+            "v": 1,
+            "binding_id": binding_id,
+            "creator_id": creator_id_bytes,
+            "device_key_id": device_key_id,
+            "device_pubkey_sec1": pub_sec1,
+            "verified_handle": creator_row["verified_handle"],
+            "display_name": creator_row["display_name"],
+            "verified_official_links": json.loads(creator_row["official_links_json"]),
+            "verification_method": creator_row["verification_method"],
+            "issued_at": issued_iso,
+            "valid_until": valid_iso,
+            "is_test_fixture": self.is_dev,
+            "service_signing_key_id": self.service_kid,
+        }
+        verified_socials = self._collect_active_verified_social_accounts_locked(
+            con, creator_id_bytes.hex(), issued_iso
+        )
+        if verified_socials:
+            binding_map["verified_social_accounts"] = verified_socials
+        return binding_map
+
     def _issue_fresh_binding_locked(
         self,
         con: sqlite3.Connection,
@@ -1399,21 +1464,16 @@ class ProofCamStore:
         issued_iso = utc_iso(now_dt)
         valid_iso = utc_iso(now_dt + timedelta(days=valid_days))
 
-        binding_map = {
-            "v": 1,
-            "binding_id": binding_id,
-            "creator_id": bytes.fromhex(creator_row["creator_id_hex"]),
-            "device_key_id": bytes.fromhex(device_row["device_key_id_hex"]),
-            "device_pubkey_sec1": bytes(device_row["device_pubkey_sec1"]),
-            "verified_handle": creator_row["verified_handle"],
-            "display_name": creator_row["display_name"],
-            "verified_official_links": json.loads(creator_row["official_links_json"]),
-            "verification_method": creator_row["verification_method"],
-            "issued_at": issued_iso,
-            "valid_until": valid_iso,
-            "is_test_fixture": self.is_dev,
-            "service_signing_key_id": self.service_kid,
-        }
+        binding_map = self._build_creator_binding_map_locked(
+            con=con,
+            creator_row=creator_row,
+            creator_id_bytes=bytes.fromhex(creator_row["creator_id_hex"]),
+            device_key_id=bytes.fromhex(device_row["device_key_id_hex"]),
+            pub_sec1=bytes(device_row["device_pubkey_sec1"]),
+            binding_id=binding_id,
+            issued_iso=issued_iso,
+            valid_iso=valid_iso,
+        )
         binding_cose = cose_sign1_es256(cbor_canonical(binding_map), self.service_priv, self.service_kid)
         con.execute(
             """
@@ -4483,13 +4543,14 @@ class ProofCamStore:
                     """,
                     (creator_id_hex, creator["verified_handle"], creator["display_name"], json.dumps(links), creator["verification_method"], now_iso),
                 )
-                # H16.1 Binding sync: issue fresh CreatorBindingV1 revision for all active enrolled devices!
-                updated_creator = con.execute("SELECT * FROM creators WHERE creator_id_hex = ?", (creator_id_hex,)).fetchone()
-                for active_dev in con.execute(
-                    "SELECT * FROM devices WHERE creator_id_hex = ? AND status = 'active'",
-                    (creator_id_hex,),
-                ).fetchall():
-                    self._issue_fresh_binding_locked(con, updated_creator, active_dev)
+            # H16.1 + H83.2 Binding sync: ALWAYS issue fresh immutable CreatorBindingV1 revisions for all
+            # active enrolled devices after social confirmation/renewal (even if the URL stayed identical!)
+            updated_creator = con.execute("SELECT * FROM creators WHERE creator_id_hex = ?", (creator_id_hex,)).fetchone()
+            for active_dev in con.execute(
+                "SELECT * FROM devices WHERE creator_id_hex = ? AND status = 'active'",
+                (creator_id_hex,),
+            ).fetchall():
+                self._issue_fresh_binding_locked(con, updated_creator, active_dev)
 
             self._log_security_event(
                 con,

@@ -98,12 +98,29 @@ public struct VerifiedWatermarkIdentity: Equatable, Sendable {
     public let deviceKeyIDHex: String
     public let bindingID: String?
     public let verifiedHandle: String
+    public let verifiedSocialAccounts: [ProofCamAcceptanceVerifier.VerifiedSocialAccount]
 
-    private init(creatorIDHex: String, deviceKeyIDHex: String, bindingID: String?, verifiedHandle: String) {
+    private init(
+        creatorIDHex: String,
+        deviceKeyIDHex: String,
+        bindingID: String?,
+        verifiedHandle: String,
+        verifiedSocialAccounts: [ProofCamAcceptanceVerifier.VerifiedSocialAccount] = []
+    ) {
         self.creatorIDHex = creatorIDHex
         self.deviceKeyIDHex = deviceKeyIDHex
         self.bindingID = bindingID
         self.verifiedHandle = verifiedHandle
+        self.verifiedSocialAccounts = verifiedSocialAccounts
+    }
+
+    /// Resolves an unexpired, cryptographically signed social account for the requested provider.
+    public func activeSocialAccount(
+        for provider: ProofCamAcceptanceVerifier.SocialProvider?,
+        at now: Date = Date()
+    ) -> ProofCamAcceptanceVerifier.VerifiedSocialAccount? {
+        guard let provider else { return nil }
+        return verifiedSocialAccounts.first { $0.provider == provider && $0.isUnexpired(at: now) }
     }
 
     public static func isCanonicalHandle(_ raw: String) -> Bool {
@@ -140,7 +157,8 @@ public struct VerifiedWatermarkIdentity: Equatable, Sendable {
             creatorIDHex: cid,
             deviceKeyIDHex: dkid,
             bindingID: binding.bindingID,
-            verifiedHandle: binding.verifiedHandle
+            verifiedHandle: binding.verifiedHandle,
+            verifiedSocialAccounts: binding.verifiedSocialAccounts
         )
     }
 
@@ -169,6 +187,8 @@ public struct VerifiedWatermarkIdentity: Equatable, Sendable {
 public struct VisibleWatermarkConfig: Codable, Equatable, Sendable {
     public var enabled: Bool
     public var includeVerifiedHandle: Bool
+    /// Intent-only social provider selection (`nil` = ProofCam handle only; NEVER stores editable social text!).
+    public var preferredSocialProvider: ProofCamAcceptanceVerifier.SocialProvider?
     public var style: VisibleWatermarkStyle
     public var normalizedX: Double
     public var normalizedY: Double
@@ -178,6 +198,7 @@ public struct VisibleWatermarkConfig: Codable, Equatable, Sendable {
     public init(
         enabled: Bool = false,
         includeVerifiedHandle: Bool = false,
+        preferredSocialProvider: ProofCamAcceptanceVerifier.SocialProvider? = nil,
         style: VisibleWatermarkStyle = .logoFrosted,
         normalizedX: Double = 0.84,
         normalizedY: Double = 0.93,
@@ -186,6 +207,7 @@ public struct VisibleWatermarkConfig: Codable, Equatable, Sendable {
     ) {
         self.enabled = enabled
         self.includeVerifiedHandle = includeVerifiedHandle
+        self.preferredSocialProvider = preferredSocialProvider
         self.style = style
         self.normalizedX = normalizedX
         self.normalizedY = normalizedY
@@ -197,6 +219,7 @@ public struct VisibleWatermarkConfig: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? false
         self.includeVerifiedHandle = try c.decodeIfPresent(Bool.self, forKey: .includeVerifiedHandle) ?? false
+        self.preferredSocialProvider = try c.decodeIfPresent(ProofCamAcceptanceVerifier.SocialProvider.self, forKey: .preferredSocialProvider)
         self.style = try c.decodeIfPresent(VisibleWatermarkStyle.self, forKey: .style) ?? .logoFrosted
         self.normalizedX = try c.decodeIfPresent(Double.self, forKey: .normalizedX) ?? 0.84
         self.normalizedY = try c.decodeIfPresent(Double.self, forKey: .normalizedY) ?? 0.93

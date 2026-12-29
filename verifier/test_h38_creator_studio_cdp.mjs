@@ -403,7 +403,7 @@ async function main() {
         mobile: vp.mobile,
       });
       await cdp.send("Page.navigate", { url: baseUrl });
-      await waitForPageReady(cdp, "#studioNewCreatorPanel", "Let's claim your handle.");
+      await waitForPageReady(cdp, "#studioNewCreatorPanel", "Create your Proofile.");
 
       // 1. Default Start-Here onboarding state
       await assertNoViewportOverflow(cdp, `${vp.name} signed-out default`);
@@ -553,7 +553,7 @@ async function main() {
     socialCompleteMode = "short_expiry";
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await cdp.send("Page.navigate", { url: baseUrl });
-    await waitForPageReady(cdp, "#studioNewCreatorPanel", "Let's claim your handle.");
+    await waitForPageReady(cdp, "#studioNewCreatorPanel", "Create your Proofile.");
     await cdp.eval(`(() => {
       window.__clipboardWrites = [];
       Object.defineProperty(navigator, "clipboard", {
@@ -626,7 +626,7 @@ async function main() {
 
     // Logout -> verify previous social invite is completely gone!
     await cdp.eval(`document.getElementById("studioLogoutBtn").click()`);
-    await waitForPageReady(cdp, "#studioNewCreatorPanel", "Let's claim your handle.");
+    await waitForPageReady(cdp, "#studioNewCreatorPanel", "Create your Proofile.");
     const afterLogout = await cdp.eval(`({
       hasOldInvite: document.body.innerHTML.includes(${JSON.stringify(LONG_INVITE_CODE)}),
       socialBoxHidden: document.getElementById("socialChallengeBox").classList.contains("hidden"),
@@ -702,7 +702,7 @@ async function main() {
     // 9. True 200% zoom coverage (240px CSS viewport equivalent + 200% root typography) on pairing, social, DNS, invite!
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: 240, height: 600, deviceScaleFactor: 2, mobile: true });
     await cdp.send("Page.navigate", { url: baseUrl });
-    await waitForPageReady(cdp, "#studioNewCreatorPanel", "Let's claim your handle.");
+    await waitForPageReady(cdp, "#studioNewCreatorPanel", "Create your Proofile.");
     await cdp.eval(`(() => {
       document.documentElement.style.fontSize = "125%";
       document.getElementById("socialUsername").value = "@zoom_creator_2026";
