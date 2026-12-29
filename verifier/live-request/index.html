@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProofCam — Live Proof Request</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="stylesheet" href="/styles/tokens.css" />
+<link rel="stylesheet" href="/styles/site-navigation.css" />
+<link rel="stylesheet" href="/live-request/live_request.css" />
+</head>
+<body>
+<div class="lr-shell">
+  <header class="lr-header">
+    <a class="lr-brand" href="/">
+      <img src="/assets/brand/proofcam-mark.svg" alt="" width="30" height="30" />
+      <span>proofcam</span>
+    </a>
+    <a class="lr-nav-link" href="/">Verify media →</a>
+  </header>
+
+  <main class="lr-main">
+    <section class="lr-card violet" id="lrLoadingCard" role="status" aria-live="polite">
+      <span class="lr-pill">LIVE PROOF REQUEST · 5-MINUTE CHALLENGE</span>
+      <h1 class="lr-title">Loading live proof request…</h1>
+      <p class="lr-sub">Checking challenge status and expiration window.</p>
+    </section>
+
+    <section class="lr-card hidden" id="lrDetailCard" aria-live="polite">
+      <div class="lr-status-row">
+        <span class="lr-status-pill" id="lrStatusPill">ACTIVE</span>
+        <span class="lr-timer" id="lrTimer"></span>
+      </div>
+      <h1 class="lr-prompt" id="lrPromptOut"></h1>
+      <p class="lr-expected hidden" id="lrExpectedOut"></p>
+
+      <div class="lr-actions">
+        <a class="lr-cta-primary" id="lrOpenAppBtn" href="#">Open in ProofCam iPhone app →</a>
+        <a class="lr-cta-secondary" id="lrVerifyBtn" href="/">Verify a received photo →</a>
+      </div>
+
+      <dl class="lr-meta" id="lrMetaList"></dl>
+
+      <p class="lr-honesty-note">
+        🔒 <strong>Hardware-only capture:</strong> Answering a live proof request requires the native ProofCam iPhone app (v1.1+ with Secure Enclave &amp; depth checks). Browser webcams can never mint ProofCam proofs.
+      </p>
+    </section>
+
+    <section class="lr-card apricot hidden" id="lrErrorCard" role="alert">
+      <h1 class="lr-prompt" id="lrErrorTitle">Request unavailable</h1>
+      <p class="lr-sub-dark" id="lrErrorDesc">This live proof request could not be found or has expired.</p>
+      <a class="lr-cta-primary" href="/">Go to ProofCam Verifier →</a>
+    </section>
+  </main>
+</div>
+<script type="module" src="/live-request/live_request.js"></script>
+</body>
+</html>

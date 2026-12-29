@@ -398,6 +398,13 @@ export function formatPhysicalEvidencePresentation(physical) {
         label: "Depth evidence conflict",
         detail: "Signed depth metadata contained conflicting fields; treat physical depth as unverified.",
       };
+    case "unsupported_policy":
+      return {
+        code,
+        tone: "warning",
+        label: "Unsupported depth policy (update verifier)",
+        detail: "This capture uses a newer depth policy version than this verifier supports.",
+      };
     case "unavailable":
     default:
       return {

@@ -297,6 +297,39 @@ function mapVideoTimelineVerdict(tl) {
   }
 }
 
+/**
+ * Cross-browser composite AbortController supporting iOS < 17.4 WKWebView & older Android WebViews
+ * where `AbortSignal.any` or `AbortSignal.timeout` may be absent.
+ */
+function createCompositeAbort(callerSignal, timeoutMs) {
+  const ctrl = new AbortController();
+  let timer = null;
+  const onCallerAbort = () => {
+    ctrl.abort(callerSignal?.reason || new DOMException("Aborted", "AbortError"));
+  };
+  if (callerSignal) {
+    if (callerSignal.aborted) {
+      onCallerAbort();
+    } else {
+      callerSignal.addEventListener("abort", onCallerAbort, { once: true });
+    }
+  }
+  if (timeoutMs > 0) {
+    timer = setTimeout(() => {
+      ctrl.abort(new DOMException(`Request timed out after ${timeoutMs}ms`, "TimeoutError"));
+    }, timeoutMs);
+  }
+  return {
+    signal: ctrl.signal,
+    cleanup() {
+      if (timer !== null) clearTimeout(timer);
+      if (callerSignal) {
+        try { callerSignal.removeEventListener("abort", onCallerAbort); } catch {}
+      }
+    },
+  };
+}
+
 export class ProofCamL1Client {
   constructor({
     environment = "production",
@@ -305,6 +338,8 @@ export class ProofCamL1Client {
     mirrors = [],
     mirrorUrls = [],
     trustRegistry = null,
+    historicalRegistry = {},
+    historicalPolicy = null,
     trustedWitnessRegistry = null,
     policy = null,
     timeoutMs = 8000,
@@ -317,6 +352,8 @@ export class ProofCamL1Client {
     this.environment = environment;
     this.policy = policy ?? profile.policy;
     this.trustRegistry = trustRegistry ?? profile.pinnedKeys;
+    this.historicalRegistry = historicalRegistry && typeof historicalRegistry === "object" ? historicalRegistry : {};
+    this.historicalPolicy = historicalPolicy ?? null;
     this.timeoutMs = timeoutMs;
     // Bind globalThis.fetch cleanly so calling this.fetchImpl(...) NEVER throws "Illegal invocation" in browsers!
     this.fetchImpl =
@@ -361,15 +398,7 @@ export class ProofCamL1Client {
     for (const ep of endpoints) {
       signal?.throwIfAborted?.();
       const url = `${ep.baseUrl}${ep.route}${lookupIdHex}`;
-      const signals = [];
-      if (signal) signals.push(signal);
-      if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" && this.timeoutMs > 0) {
-        signals.push(AbortSignal.timeout(this.timeoutMs));
-      }
-      const reqSignal =
-        signals.length > 1 && typeof AbortSignal.any === "function"
-          ? AbortSignal.any(signals)
-          : signals[0] || undefined;
+      const comp = createCompositeAbort(signal, this.timeoutMs);
 
       try {
         const res = await this.fetchImpl(url, {
@@ -377,7 +406,7 @@ export class ProofCamL1Client {
           credentials: "omit",
           redirect: "error",
           headers: { Accept: "application/json" },
-          signal: reqSignal,
+          signal: comp.signal,
         });
         if (res.status === 410) {
           if (!ep.isMirror) {
@@ -418,6 +447,8 @@ export class ProofCamL1Client {
           throw err;
         }
         lastUnavailableErr = err;
+      } finally {
+        comp.cleanup();
       }
     }
 
@@ -498,11 +529,16 @@ export class ProofCamL1Client {
       creatorBindingCose,
       trustRegistry: this.trustRegistry,
       policy: this.policy,
+      historicalRegistry: this.historicalRegistry,
+      historicalPolicy: this.historicalPolicy,
     });
 
     if (!this.policy.allowDevelopmentRoots && verified.verifiedCreator.isTestFixture) {
       throw new Error(`Development/fixture trust root rejected under ${this.environment} policy`);
     }
+
+    const vDomain = verified.verificationDomain || null;
+    const expectedLogId = vDomain?.logId ?? this.policy?.expectedLogId ?? null;
 
     let transparency = null;
     let transparencyStatus = "unavailable";
@@ -511,8 +547,11 @@ export class ProofCamL1Client {
         attachments: transparencyAttachments,
         receiptCose,
         trustRegistry: this.trustRegistry,
+        historicalRegistry: this.historicalRegistry,
+        historicalPolicy: this.historicalPolicy,
         trustedWitnessRegistry: this.trustedWitnessRegistry,
-        expectedLogId: this.policy?.expectedLogId || null,
+        expectedDomain: vDomain,
+        expectedLogId,
         policy: this.policy,
       });
       transparencyStatus = "included";
@@ -521,7 +560,9 @@ export class ProofCamL1Client {
         proof: bundleJson.transparency_proof,
         receiptCose,
         trustRegistry: this.trustRegistry,
-        expectedLogId: this.policy?.expectedLogId || null,
+        historicalRegistry: this.historicalRegistry,
+        historicalPolicy: this.historicalPolicy,
+        expectedDomain: vDomain,
         policy: this.policy,
       });
       if (!transparency || typeof transparency.merkleRootHex !== "string") {
@@ -531,8 +572,11 @@ export class ProofCamL1Client {
     }
 
     const registeredAtISO = verified.acceptance instanceof Map ? verified.acceptance.get("registered_at") : null;
-    const effectiveBundle = bundleJson || { evidence_source: evidenceSource, device_key_status: "unknown" };
-    const deviceTrust = classifyDeviceTrust(effectiveBundle, servedFromMirror, registeredAtISO);
+    const isHistOnlyDomain = Boolean(vDomain?.historicalOnly);
+    const effectiveBundle = isHistOnlyDomain
+      ? { evidence_source: "blind_availability_mirror", device_key_status: "historical_only" }
+      : (bundleJson || { evidence_source: evidenceSource, device_key_status: "unknown" });
+    const deviceTrust = classifyDeviceTrust(effectiveBundle, servedFromMirror || isHistOnlyDomain, registeredAtISO);
     const timestampStatus = classifyTimestampEvidence(transparency).status;
 
     return {
@@ -543,6 +587,7 @@ export class ProofCamL1Client {
       networkUsed,
       servedFrom,
       servedFromMirror,
+      verificationDomain: vDomain,
       receiptCose,
       acceptanceCose,
       creatorBindingCose,
@@ -751,12 +796,13 @@ export class ProofCamL1Client {
     const record = await this.resolveEvidence({ secretBytes, portableBundle, networkPolicy, signal });
     if (!record.found) {
       return {
-        verdict: "gray_no_record",
+        verdict: record.reason === "account_deleted" ? "account_deleted" : "gray_no_record",
         exactFileMatch: false,
         evidenceSource: "primary",
         networkUsed: true,
         creator: null,
         lookupIdHex: record.lookupIdHex,
+        ...(record.reason ? { reason: record.reason } : {}),
         source,
         findings: {
           mediaKind: "photo",
@@ -784,12 +830,14 @@ export class ProofCamL1Client {
     }
 
     if (exactFileMatch) {
+      const compWindow = Boolean(record.deviceTrust?.inCompromiseWindow);
       return {
         verdict: "green_exact_file_verified",
         exactFileMatch: true,
         evidenceSource: record.evidenceSource,
         networkUsed: record.networkUsed,
-        creator: record.creator,
+        verificationDomain: record.verificationDomain || null,
+        creator: compWindow ? null : record.creator,
         lookupIdHex: record.lookupIdHex,
         servedFrom: record.servedFrom,
         servedFromMirror: record.servedFromMirror,
@@ -799,7 +847,7 @@ export class ProofCamL1Client {
         findings: {
           mediaKind: "photo",
           integrity: "exact",
-          attribution: "verified",
+          attribution: compWindow ? "unconfirmed_association" : "verified",
           physicalEvidence,
           deviceTrust: record.deviceTrust.status,
           transparency: record.transparencyStatus,
@@ -845,12 +893,15 @@ export class ProofCamL1Client {
       attribution = "unconfirmed_association";
     }
 
+    const compWindow = Boolean(record.deviceTrust?.inCompromiseWindow);
+    const effectiveAttribution = compWindow ? "unconfirmed_association" : attribution;
     return {
       verdict,
       exactFileMatch: false,
       evidenceSource: record.evidenceSource,
       networkUsed: record.networkUsed,
-      creator: record.creator,
+      verificationDomain: record.verificationDomain || null,
+      creator: effectiveAttribution === "verified" ? record.creator : null,
       lookupIdHex: record.lookupIdHex,
       servedFrom: record.servedFrom,
       servedFromMirror: record.servedFromMirror,
@@ -861,7 +912,7 @@ export class ProofCamL1Client {
       findings: {
         mediaKind: "photo",
         integrity,
-        attribution,
+        attribution: effectiveAttribution,
         physicalEvidence,
         deviceTrust: record.deviceTrust.status,
         transparency: record.transparencyStatus,
@@ -1000,11 +1051,12 @@ export class ProofCamL1Client {
     const record = await this.resolveEvidence({ secretBytes, portableBundle, networkPolicy, signal });
     if (!record.found) {
       return {
-        verdict: "gray_no_record",
+        verdict: record.reason === "account_deleted" ? "account_deleted" : "gray_no_record",
         exactFileMatch: false,
         evidenceScope: "sampled_frames_only",
         creator: null,
         lookupIdHex: record.lookupIdHex,
+        ...(record.reason ? { reason: record.reason } : {}),
         source,
         findings: {
           mediaKind: "video",
@@ -1023,6 +1075,7 @@ export class ProofCamL1Client {
     const refSegments = await verifyVideoTimelineRoot(ev);
     const physicalEvidence = extractPhysicalEvidence(record.receipt, ev);
     const signedDurationSec = Number(ev.get("duration_ms")) / 1000.0;
+    const compWindow = Boolean(record.deviceTrust?.inCompromiseWindow);
 
     const expectedSha = ev instanceof Map ? ev.get("final_sha256") : null;
     if (fileBytes instanceof Uint8Array && expectedSha instanceof Uint8Array) {
@@ -1039,7 +1092,8 @@ export class ProofCamL1Client {
           evidenceScope: "full_mp4_bytes",
           evidenceSource: record.evidenceSource,
           networkUsed: record.networkUsed,
-          creator: record.creator,
+          verificationDomain: record.verificationDomain || null,
+          creator: compWindow ? null : record.creator,
           lookupIdHex: record.lookupIdHex,
           servedFrom: record.servedFrom,
           servedFromMirror: record.servedFromMirror,
@@ -1059,7 +1113,7 @@ export class ProofCamL1Client {
             integrity: "exact",
             audioIntegrity: audioClass.status,
             audioIntegrityDetail: audioClass.detail,
-            attribution: classifyCandidateAssociation("green_exact_video_verified"),
+            attribution: compWindow ? "unconfirmed_association" : classifyCandidateAssociation("green_exact_video_verified"),
             physicalEvidence,
             deviceTrust: record.deviceTrust.status,
             transparency: record.transparencyStatus,
@@ -1072,6 +1126,7 @@ export class ProofCamL1Client {
     // Derivative findings based on caller-supplied frames retain `sampled_frames_only` scope!
     const tl = alignAndEvaluateVideoTimeline(candidateDescs, refSegments, candidateAnchorsSec);
     const mapped = mapVideoTimelineVerdict(tl);
+    const effectiveAttr = compWindow ? "unconfirmed_association" : mapped.attribution;
 
     return {
       verdict: mapped.verdict,
@@ -1079,7 +1134,8 @@ export class ProofCamL1Client {
       evidenceScope: "sampled_frames_only",
       evidenceSource: record.evidenceSource,
       networkUsed: record.networkUsed,
-      creator: record.creator,
+      verificationDomain: record.verificationDomain || null,
+      creator: effectiveAttr === "verified" ? record.creator : null,
       lookupIdHex: record.lookupIdHex,
       servedFrom: record.servedFrom,
       servedFromMirror: record.servedFromMirror,
@@ -1095,7 +1151,7 @@ export class ProofCamL1Client {
         mediaKind: "video",
         integrity: mapped.integrity,
         audioIntegrity: "unverified",
-        attribution: mapped.attribution,
+        attribution: effectiveAttr,
         physicalEvidence,
         deviceTrust: record.deviceTrust.status,
         transparency: record.transparencyStatus,
@@ -1146,13 +1202,14 @@ export class ProofCamL1Client {
       });
       if (!record.found) {
         return {
-          verdict: "gray_no_record",
+          verdict: record.reason === "account_deleted" ? "account_deleted" : "gray_no_record",
           exactFileMatch: false,
           evidenceScope: "full_mp4_bytes",
           evidenceSource: "primary",
           networkUsed: true,
           creator: null,
           lookupIdHex: record.lookupIdHex,
+          ...(record.reason ? { reason: record.reason } : {}),
           source: "link",
           findings: {
             mediaKind: "video",
@@ -1169,6 +1226,7 @@ export class ProofCamL1Client {
       refSegments = await verifyVideoTimelineRoot(record.evidence);
       const expectedSha = record.evidence instanceof Map ? record.evidence.get("final_sha256") : null;
       if (expectedSha instanceof Uint8Array && bytesEqual(fileSha, expectedSha)) {
+        const compWindow = Boolean(record.deviceTrust?.inCompromiseWindow);
         const signedDurationSec = Number(record.evidence.get("duration_ms")) / 1000.0;
         const audioClass = classifyAudioIntegrity({
           exactFileMatch: true,
@@ -1181,8 +1239,9 @@ export class ProofCamL1Client {
           evidenceScope: "full_mp4_bytes",
           evidenceSource: record.evidenceSource,
           networkUsed: record.networkUsed,
+          verificationDomain: record.verificationDomain || null,
           fastPathSkippedDecode: true,
-          creator: record.creator,
+          creator: compWindow ? null : record.creator,
           lookupIdHex: record.lookupIdHex,
           servedFrom: record.servedFrom,
           servedFromMirror: record.servedFromMirror,
@@ -1202,7 +1261,7 @@ export class ProofCamL1Client {
             integrity: "exact",
             audioIntegrity: audioClass.status,
             audioIntegrityDetail: audioClass.detail,
-            attribution: classifyCandidateAssociation("green_exact_video_verified"),
+            attribution: compWindow ? "unconfirmed_association" : classifyCandidateAssociation("green_exact_video_verified"),
             physicalEvidence: extractPhysicalEvidence(record.receipt, record.evidence),
             deviceTrust: record.deviceTrust.status,
             transparency: record.transparencyStatus,
@@ -1276,13 +1335,14 @@ export class ProofCamL1Client {
       record = await this.resolveEvidence({ secretBytes, portableBundle, networkPolicy, signal });
       if (!record.found) {
         return {
-          verdict: "gray_no_record",
+          verdict: record.reason === "account_deleted" ? "account_deleted" : "gray_no_record",
           exactFileMatch: false,
           evidenceScope: "full_mp4_bytes",
           evidenceSource: "primary",
           networkUsed: true,
           creator: null,
           lookupIdHex: record.lookupIdHex,
+          ...(record.reason ? { reason: record.reason } : {}),
           source,
           findings: {
             mediaKind: "video",
@@ -1302,6 +1362,7 @@ export class ProofCamL1Client {
     const ev = record.evidence;
     const physicalEvidence = extractPhysicalEvidence(record.receipt, ev);
     const signedDurationSec = Number(ev.get("duration_ms")) / 1000.0;
+    const compWindow = Boolean(record.deviceTrust?.inCompromiseWindow);
 
     // Exact SHA-256 check for watermark-discovered untouched MP4s
     const expectedSha = ev instanceof Map ? ev.get("final_sha256") : null;
@@ -1317,7 +1378,8 @@ export class ProofCamL1Client {
         evidenceScope: "full_mp4_bytes",
         evidenceSource: record.evidenceSource,
         networkUsed: record.networkUsed,
-        creator: record.creator,
+        verificationDomain: record.verificationDomain || null,
+        creator: compWindow ? null : record.creator,
         lookupIdHex: record.lookupIdHex,
         servedFrom: record.servedFrom,
         servedFromMirror: record.servedFromMirror,
@@ -1337,7 +1399,7 @@ export class ProofCamL1Client {
           integrity: "exact",
           audioIntegrity: audioClass.status,
           audioIntegrityDetail: audioClass.detail,
-          attribution: classifyCandidateAssociation("green_exact_video_verified"),
+          attribution: compWindow ? "unconfirmed_association" : classifyCandidateAssociation("green_exact_video_verified"),
           physicalEvidence,
           deviceTrust: record.deviceTrust.status,
           transparency: record.transparencyStatus,
@@ -1363,13 +1425,15 @@ export class ProofCamL1Client {
     signal?.throwIfAborted?.();
 
     const mapped = mapVideoTimelineVerdict(tl);
+    const effectiveAttr = compWindow ? "unconfirmed_association" : mapped.attribution;
     return {
       verdict: mapped.verdict,
       exactFileMatch: false,
       evidenceScope: "full_mp4_bytes",
       evidenceSource: record.evidenceSource,
       networkUsed: record.networkUsed,
-      creator: record.creator,
+      verificationDomain: record.verificationDomain || null,
+      creator: effectiveAttr === "verified" ? record.creator : null,
       lookupIdHex: record.lookupIdHex,
       servedFrom: record.servedFrom,
       servedFromMirror: record.servedFromMirror,
@@ -1385,7 +1449,7 @@ export class ProofCamL1Client {
         mediaKind: "video",
         integrity: mapped.integrity,
         audioIntegrity: "unverified",
-        attribution: mapped.attribution,
+        attribution: effectiveAttr,
         physicalEvidence,
         deviceTrust: record.deviceTrust.status,
         transparency: record.transparencyStatus,
@@ -1402,6 +1466,7 @@ export class ProofCamL1Client {
    */
   async verifyEmbeddedMediaBytes({
     mediaBytes,
+    preExtracted = null,
     rgba = null,
     width = 0,
     height = 0,
@@ -1410,26 +1475,28 @@ export class ProofCamL1Client {
     signal = null,
   }) {
     signal?.throwIfAborted?.();
-    const raw = mediaBytes instanceof Uint8Array ? mediaBytes : new Uint8Array(mediaBytes);
-    let extracted;
-    try {
-      extracted = await extractEmbeddedPassport(raw);
-    } catch (err) {
-      if (err instanceof EmbeddedPassportError) {
-        return {
-          verdict: err.code === "unsupported_proof_version" ? "unsupported_proof_version" : "malformed_embedded_passport",
-          integrity: "unverified",
-          integrityScope: "registered_media_bytes",
-          evidenceSource: "embedded_passport",
-          outerFileExact: false,
-          exactFileMatch: false,
-          networkUsed: false,
-          creator: null,
-          errorCode: err.code,
-          errorMessage: err.message,
-        };
+    let extracted = preExtracted;
+    if (!extracted) {
+      const raw = mediaBytes instanceof Uint8Array ? mediaBytes : new Uint8Array(mediaBytes);
+      try {
+        extracted = await extractEmbeddedPassport(raw);
+      } catch (err) {
+        if (err instanceof EmbeddedPassportError) {
+          return {
+            verdict: err.code === "unsupported_proof_version" ? "unsupported_proof_version" : "malformed_embedded_passport",
+            integrity: "unverified",
+            integrityScope: "registered_media_bytes",
+            evidenceSource: "embedded_passport",
+            outerFileExact: false,
+            exactFileMatch: false,
+            networkUsed: false,
+            creator: null,
+            errorCode: err.code,
+            errorMessage: err.message,
+          };
+        }
+        throw err;
       }
-      throw err;
     }
 
     if (!extracted.hasEmbeddedPassport || !extracted.passportJsonBytes) {
@@ -1479,10 +1546,14 @@ export class ProofCamL1Client {
       secretBytes,
       trustRegistry: this.trustRegistry,
       policy: this.policy,
+      historicalRegistry: this.historicalRegistry,
+      historicalPolicy: this.historicalPolicy,
     });
     if (!this.policy?.allowDevelopmentRoots && verified.verifiedCreator?.isTestFixture) {
       throw new Error("Development/test-fixture root rejected by SDK policy");
     }
+    const vDomain = verified.verificationDomain || null;
+    const expectedLogId = vDomain?.logId ?? this.policy?.expectedLogId ?? null;
     const profile = assertMediaProfile(verified.receipt, { expectedKind: extracted.mediaKind });
     if (profile.mediaKind === "video") {
       await verifyVideoTimelineRoot(verified.evidence);
@@ -1495,8 +1566,11 @@ export class ProofCamL1Client {
         attachments: unpacked.transparencyAttachments,
         receiptCose: unpacked.receiptCose,
         trustRegistry: this.trustRegistry,
+        historicalRegistry: this.historicalRegistry,
+        historicalPolicy: this.historicalPolicy,
         trustedWitnessRegistry: this.trustedWitnessRegistry,
-        expectedLogId: this.policy?.expectedLogId || null,
+        expectedDomain: vDomain,
+        expectedLogId,
         policy: this.policy,
       });
     }
@@ -1526,6 +1600,7 @@ export class ProofCamL1Client {
         outerFileExact: false,
         exactFileMatch: true,
         networkUsed: false,
+        verificationDomain: vDomain,
         creator: verified.verifiedCreator,
         lookupIdHex: bytesToHex(unpacked.lookupId),
         registeredMediaSha256Hex: bytesToHex(regSha),
@@ -1612,6 +1687,7 @@ export class ProofCamL1Client {
         }
         return this.verifyEmbeddedMediaBytes({
           mediaBytes: raw,
+          preExtracted: extracted,
           capabilitySecret: capSecret,
           link,
           signal,
@@ -1622,6 +1698,7 @@ export class ProofCamL1Client {
       let height = 0;
       if (!link && typeof document !== "undefined" && typeof URL !== "undefined") {
         const blobUrl = URL.createObjectURL(new Blob([extracted.registeredMediaBytes], { type: "image/jpeg" }));
+        const canvas = document.createElement("canvas");
         try {
           const img = new Image();
           await new Promise((res, rej) => {
@@ -1629,23 +1706,39 @@ export class ProofCamL1Client {
             img.onerror = () => rej(new Error("Could not decode recovered JPEG"));
             img.src = blobUrl;
           });
-          width = img.naturalWidth;
-          height = img.naturalHeight;
-          if (width < 32 || height < 32 || width > MAX_PHOTO_DIMENSION || height > MAX_PHOTO_DIMENSION || width * height > MAX_PHOTO_PIXELS) {
-            throw new Error(`Recovered image dimensions (${width}x${height}) exceed safety bounds`);
+          const natW = img.naturalWidth;
+          const natH = img.naturalHeight;
+          if (natW < 32 || natH < 32 || natW > MAX_PHOTO_DIMENSION * 2 || natH > MAX_PHOTO_DIMENSION * 2 || natW * natH > MAX_PHOTO_PIXELS * 4) {
+            throw new Error(`Recovered image dimensions (${natW}x${natH}) exceed safety bounds`);
           }
-          const canvas = document.createElement("canvas");
+          width = natW;
+          height = natH;
+          const maxEdge = Math.max(width, height);
+          if (maxEdge > MAX_PHOTO_DIMENSION) {
+            const s = MAX_PHOTO_DIMENSION / maxEdge;
+            width = Math.max(32, Math.round(width * s));
+            height = Math.max(32, Math.round(height * s));
+          }
+          if (width * height > MAX_PHOTO_PIXELS) {
+            const s = Math.sqrt(MAX_PHOTO_PIXELS / (width * height));
+            width = Math.max(32, Math.round(width * s));
+            height = Math.max(32, Math.round(height * s));
+          }
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext("2d", { willReadFrequently: true });
-          ctx.drawImage(img, 0, 0);
+          if (!ctx) throw new Error("Could not allocate canvas decoding context");
+          ctx.drawImage(img, 0, 0, width, height);
           rgba = ctx.getImageData(0, 0, width, height).data;
         } finally {
+          canvas.width = 0;
+          canvas.height = 0;
           URL.revokeObjectURL(blobUrl);
         }
       }
       return this.verifyEmbeddedMediaBytes({
         mediaBytes: raw,
+        preExtracted: extracted,
         rgba,
         width,
         height,
@@ -1674,18 +1767,23 @@ export class ProofCamL1Client {
   async fetchPublicCreatorProfile(handle, { signal = null } = {}) {
     const clean = String(handle || "").replace(/^@+/, "").trim();
     if (!clean) throw new Error("Creator handle is required");
-    const res = await this.fetchImpl(
-      `${this.primaryEndpoint.baseUrl}/api/creators/public/${encodeURIComponent(clean)}`,
-      {
-        method: "GET",
-        credentials: "omit",
-        redirect: "error",
-        headers: { Accept: "application/json" },
-        signal: signal || undefined,
-      }
-    );
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`HTTP ${res.status} fetching public profile`);
-    return readBoundedJson(res);
+    const comp = createCompositeAbort(signal, this.timeoutMs);
+    try {
+      const res = await this.fetchImpl(
+        `${this.primaryEndpoint.baseUrl}/api/creators/public/${encodeURIComponent(clean)}`,
+        {
+          method: "GET",
+          credentials: "omit",
+          redirect: "error",
+          headers: { Accept: "application/json" },
+          signal: comp.signal,
+        }
+      );
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status} fetching public profile`);
+      return readBoundedJson(res);
+    } finally {
+      comp.cleanup();
+    }
   }
 }

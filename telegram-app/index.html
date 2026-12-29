@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>ProofCam — Verify in Telegram</title>
+<meta name="description" content="Check who signed a photo or video directly in Telegram with zero uploads to ProofCam." />
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+<link rel="stylesheet" href="/styles/tokens.css" />
+<link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+<div class="tg-shell">
+  <header class="tg-topbar">
+    <button class="tg-brand-btn" type="button" id="brandHomeBtn" aria-label="ProofCam home">
+      <img src="/assets/brand/proofcam-mark.svg" alt="" width="30" height="30" />
+      <span class="tg-brand-name">proofcam</span>
+    </button>
+    <span class="tg-privacy-chip">🔒 Local check</span>
+  </header>
+
+  <nav class="tg-nav-tabs" role="tablist" aria-label="ProofCam Mini App modes">
+    <button class="tg-nav-tab active" type="button" role="tab" id="tabVerify" data-mode="verify" tabindex="0" aria-selected="true" aria-controls="panelVerify">Check media</button>
+    <button class="tg-nav-tab" type="button" role="tab" id="tabProofile" data-mode="proofile" tabindex="-1" aria-selected="false" aria-controls="panelProofile">Proofile</button>
+    <button class="tg-nav-tab" type="button" role="tab" id="tabRequest" data-mode="request" tabindex="-1" aria-selected="false" aria-controls="panelRequest">Live · Soon</button>
+  </nav>
+
+  <main class="tg-main">
+    <!-- MODE 1: CHECK A PHOTO OR VIDEO -->
+    <section class="tg-panel" id="panelVerify" role="tabpanel" aria-labelledby="tabVerify">
+      <input
+        id="mediaInput"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/quicktime,video/webm,.jpg,.jpeg,.png,.webp,.heic,.heif,.mp4,.mov,.webm"
+        class="hidden"
+      />
+
+      <div class="tg-expected-bar hidden" id="expectedBar" role="status" aria-live="polite">
+        <span id="expectedText"></span>
+        <button class="tg-mini-btn" type="button" id="clearExpectedBtn">Clear</button>
+      </div>
+
+      <div class="tg-card butter" id="verifyInputCard">
+        <h1 class="tg-title">Check a photo or video.</h1>
+        <p class="tg-sub">See who signed it. Your media stays on your device.</p>
+
+        <button class="tg-cta-primary" type="button" id="chooseMediaBtn">Choose photo or video</button>
+
+        <details class="tg-link-disclosure" id="shareLinkDetails">
+          <summary>Have a ProofCam link? ▾</summary>
+          <div class="tg-link-row">
+            <label class="tg-sr-only" for="shareLinkInput">Optional ProofCam link</label>
+            <input
+              id="shareLinkInput"
+              class="tg-input"
+              type="url"
+              inputmode="url"
+              placeholder="https://proofcam.me/r/...#s=..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <div class="tg-inline-error hidden" id="shareLinkError" role="alert"></div>
+          </div>
+        </details>
+
+        <div class="tg-tip-box">
+          <strong>Best results:</strong> Ask the sender to use <strong>Send as File</strong>. Compressed photos may still verify.
+        </div>
+      </div>
+
+      <div class="tg-card neutral hidden" id="verifyWorkingCard" role="status" aria-live="polite">
+        <div class="tg-working-title" id="workingTitle">Checking locally…</div>
+        <div class="tg-working-sub" id="workingSub">Your photo or video never leaves this device.</div>
+        <button class="tg-cta-secondary" type="button" id="cancelVerifyBtn">Cancel</button>
+      </div>
+
+      <div class="tg-card hidden" id="verifyResultCard" aria-live="polite">
+        <div class="tg-verdict-banner" id="verdictBanner">
+          <span class="tg-verdict-icon" id="verdictIcon" aria-hidden="true"></span>
+          <div class="tg-verdict-copy">
+            <h2 class="tg-verdict-title" id="verdictTitle" tabindex="-1"></h2>
+            <p class="tg-verdict-desc" id="verdictDesc"></p>
+          </div>
+        </div>
+
+        <div class="tg-disclosures hidden" id="resultDisclosures"></div>
+        <div class="tg-mismatch-alert hidden" id="mismatchAlert" role="alert"></div>
+
+        <!-- Identity FIRST (before preview) per Lead Aesthetic Designer spec -->
+        <div class="tg-creator-card hidden" id="resultCreatorCard">
+          <div class="tg-kicker">SIGNED BY</div>
+          <div class="tg-creator-handle" id="resultCreatorHandle"></div>
+          <div class="tg-creator-name hidden" id="resultCreatorName"></div>
+          <div class="tg-social-group hidden" id="resultSocialGroup"></div>
+          <button class="tg-link-action hidden" type="button" id="openCreatorProofileBtn">View Proofile →</button>
+        </div>
+
+        <div class="tg-preview-wrap hidden" id="previewWrap">
+          <img class="tg-preview-img hidden" id="previewImg" alt="Locally verified media preview" />
+          <video class="tg-preview-video hidden" id="previewVideo" controls playsinline preload="metadata"></video>
+        </div>
+
+        <dl class="tg-facts-list" id="resultFactsList"></dl>
+
+        <div class="tg-result-actions">
+          <button class="tg-cta-primary" type="button" id="checkAnotherBtn">Check another file</button>
+        </div>
+
+        <details class="tg-tech-details">
+          <summary>Verification details &amp; local log ▾</summary>
+          <div class="tg-net-log" id="resultNetLog"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- MODE 2: CHECK A PROOFILE -->
+    <section class="tg-panel hidden" id="panelProofile" role="tabpanel" aria-labelledby="tabProofile">
+      <div class="tg-card sky">
+        <h2 class="tg-title">Check a Proofile.</h2>
+        <p class="tg-sub">Inspect an opt-in ProofCam account and its confirmed social connections.</p>
+        <form class="tg-search-form" id="proofileSearchForm">
+          <label class="tg-sr-only" for="proofileHandleInput">ProofCam handle</label>
+          <input id="proofileHandleInput" class="tg-input" type="text" placeholder="@handle" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          <button class="tg-cta-primary" type="submit" id="proofileSearchBtn">Look up Proofile →</button>
+        </form>
+        <div class="tg-feedback hidden" id="proofileStatus" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="tg-card hidden" id="proofileResultCard" aria-live="polite">
+        <div class="tg-proofile-head">
+          <div class="tg-avatar" id="proofileAvatar" aria-hidden="true">PC</div>
+          <div class="tg-proofile-id">
+            <span class="tg-kicker" id="proofileBadge">PROOFCAM PROOFILE</span>
+            <h3 class="tg-proofile-handle" id="proofileHandleOut"></h3>
+            <div class="tg-proofile-name" id="proofileNameOut"></div>
+          </div>
+        </div>
+        <div class="tg-social-group hidden" id="proofileSocialGroup"></div>
+        <p class="tg-privacy-note">🔒 Proofiles don't display your private photo library.</p>
+        <button class="tg-cta-primary" type="button" id="checkPhotoFromProofileBtn">Check a photo from this Proofile →</button>
+      </div>
+    </section>
+
+    <!-- MODE 3: REQUEST LIVE PROOF (Gated by server `/api/config` until H85 is enabled) -->
+    <section class="tg-panel hidden" id="panelRequest" role="tabpanel" aria-labelledby="tabRequest">
+      <div class="tg-card violet" id="liveReqComingSoonCard">
+        <span class="tg-pill-light">COMING NEXT · CHALLENGE-BOUND LIVE PROOF</span>
+        <h2 class="tg-title tg-title-light">Live proof requests.</h2>
+        <p class="tg-sub tg-sub-light">Soon you'll be able to send a 5-minute single-use proof challenge right inside a Telegram chat, answered strictly by the native ProofCam iPhone camera.</p>
+        <p class="tg-privacy-note tg-note-light">Browser webcams can never mint ProofCam hardware proofs — live capture stays 100% inside the attested iPhone app.</p>
+      </div>
+
+      <div class="tg-card violet hidden" id="liveReqCreateCard">
+        <span class="tg-pill-light">CHALLENGE-BOUND · EXPIRES IN 5 MIN</span>
+        <h2 class="tg-title tg-title-light">Request live proof.</h2>
+        <p class="tg-sub tg-sub-light">Create a single-use cryptographic proof request to share in a Telegram chat. The sender captures fresh evidence inside the native ProofCam iPhone app.</p>
+
+        <form class="tg-req-form" id="liveReqForm">
+          <label class="tg-label-light" for="liveReqPrompt">Choose a safe capture prompt</label>
+          <select id="liveReqPrompt" class="tg-input">
+            <option value="fresh_scene">Take a fresh live photo right now</option>
+            <option value="item_side">Show the item from the side</option>
+            <option value="item_detail">Show a close-up detail of the item</option>
+            <option value="workspace_view">Show the scene from a fresh angle</option>
+          </select>
+
+          <label class="tg-label-light" for="liveReqExpectedHandle">Expected @handle (optional)</label>
+          <input id="liveReqExpectedHandle" class="tg-input" type="text" placeholder="@handle (leave blank for anyone)" autocomplete="off" autocapitalize="none" spellcheck="false" />
+
+          <button class="tg-cta-butter" type="submit" id="createLiveReqBtn">Create 5-minute proof request →</button>
+        </form>
+        <div class="tg-feedback-light hidden" id="liveReqFeedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="tg-card hidden" id="liveReqActiveCard" aria-live="polite">
+        <span class="tg-kicker" id="liveReqCardKicker">LIVE PROOF REQUEST READY</span>
+        <h3 class="tg-req-prompt-out" id="liveReqPromptOut"></h3>
+        <div class="tg-req-meta" id="liveReqMetaOut"></div>
+        <code class="tg-req-link" id="liveReqLinkOut"></code>
+        <div class="tg-req-actions">
+          <button class="tg-cta-primary" type="button" id="shareLiveReqBtn">Share in Telegram →</button>
+          <button class="tg-cta-secondary" type="button" id="copyLiveReqBtn">Copy request link</button>
+          <button class="tg-cta-secondary" type="button" id="newLiveReqBtn">New request</button>
+        </div>
+        <div class="tg-feedback hidden" id="liveReqCopyFeedback" role="status" aria-live="polite"></div>
+        <p class="tg-privacy-note">Native ProofCam iPhone capture is required to answer a live request (browser webcams cannot mint ProofCam hardware proofs).</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tg-footer">
+    <span>🔒 Your media stays local.</span>
+    <span aria-hidden="true">·</span>
+    <a href="https://proofcam.me/open-source/" target="_blank" rel="noopener noreferrer">Free &amp; Open source ↗</a>
+  </footer>
+</div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -163,9 +163,12 @@ STATIC_FILES = {
     "/report/": ("report/index.html", "text/html; charset=utf-8"),
     "/report/index.html": ("report/index.html", "text/html; charset=utf-8"),
     "/robots.txt": ("robots.txt", "text/plain; charset=utf-8"),
+    "/live-request/live_request.css": ("live-request/live_request.css", "text/css; charset=utf-8"),
+    "/live-request/live_request.js": ("live-request/live_request.js", "application/javascript; charset=utf-8"),
     # Explicitly allowlisted public L1 SDK ESM graph (never exposes the wider repository!)
     "/sdk/index.mjs": ("../sdk/index.mjs", "application/javascript; charset=utf-8"),
     "/sdk/js/proofcam-sdk.mjs": ("../sdk/js/proofcam-sdk.mjs", "application/javascript; charset=utf-8"),
+    "/sdk/js/verdict-presentation.mjs": ("../sdk/js/verdict-presentation.mjs", "application/javascript; charset=utf-8"),
     "/sdk/trust/production.mjs": ("../sdk/trust/production.mjs", "application/javascript; charset=utf-8"),
     "/sdk/trust/staging.mjs": ("../sdk/trust/staging.mjs", "application/javascript; charset=utf-8"),
     "/sdk/trust/development.mjs": ("../sdk/trust/development.mjs", "application/javascript; charset=utf-8"),
@@ -366,6 +369,17 @@ def make_verifier_handler(
                 head_only=head_only,
             )
 
+        def version_string(self) -> str:
+            return "ProofCam"
+
+        def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
+            self._send(
+                json.dumps({"error": "request_error", "status": int(code)}).encode("utf-8"),
+                "application/json; charset=utf-8",
+                status=int(code),
+                extra_headers={"X-Robots-Tag": "noindex, nofollow"},
+            )
+
         def _fetch_from_upstream(
             self,
             base_url: str,
@@ -374,21 +388,46 @@ def make_verifier_handler(
             forward_client_ip: bool,
             timeout_seconds: float,
         ) -> tuple[int, bytes]:
+            import ipaddress as _ipmod
             url = f"{base_url}{sub_path}"
             headers = {"Accept": "application/json"}
             if forward_client_ip:
                 peer = self.client_address[0] if self.client_address else ""
-                cf_ip = (self.headers.get("CF-Connecting-IP") or "").strip()
-                if peer in ("127.0.0.1", "::1") and cf_ip:
-                    headers["CF-Connecting-IP"] = cf_ip
+                if peer in ("127.0.0.1", "::1"):
+                    for hdr in ("X-ProofCam-Client-IP", "CF-Connecting-IP"):
+                        raw_ip = (self.headers.get(hdr) or "").strip()
+                        if not raw_ip:
+                            continue
+                        try:
+                            headers["X-ProofCam-Client-IP"] = str(_ipmod.ip_address(raw_ip))
+                            break
+                        except ValueError:
+                            break
+            opener = urllib.request.OpenerDirector()
+            opener.add_handler(urllib.request.ProxyHandler({}))
+            opener.add_handler(urllib.request.HTTPHandler())
+            opener.add_handler(urllib.request.HTTPSHandler())
+            opener.add_handler(urllib.request.HTTPDefaultErrorHandler())
+            opener.add_handler(urllib.request.HTTPErrorProcessor())
             req = urllib.request.Request(url, method="GET", headers=headers)
             try:
-                with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
-                    return resp.status, resp.read()
+                with opener.open(req, timeout=timeout_seconds) as resp:
+                    raw = resp.read(256 * 1024 + 1)
+                    if len(raw) > 256 * 1024:
+                        return 502, b'{"error":"backend_oversized"}'
+                    return resp.status, raw
             except urllib.error.HTTPError as e:
-                if e.code == 404:
-                    return 404, b'{"error":"not_found"}'
-                return e.code, json.dumps({"error": f"backend_http_{e.code}"}).encode("utf-8")
+                try:
+                    if e.code == 404:
+                        return 404, b'{"error":"not_found"}'
+                    if e.code in (301, 302, 303, 307, 308):
+                        return 502, b'{"error":"backend_redirect_rejected"}'
+                    return e.code, json.dumps({"error": f"backend_http_{e.code}"}).encode("utf-8")
+                finally:
+                    try:
+                        e.close()
+                    except Exception:
+                        pass
             except Exception:
                 return 502, b'{"error":"backend_unreachable"}'
 
@@ -510,6 +549,14 @@ def make_verifier_handler(
                     body, mime = self._read_static_asset_bytes("/")
                     self._send(body, mime, head_only=True)
                     return
+            if re.match(r"^/live-request/[0-9a-fA-F]{32}/?$", path):
+                self._send(
+                    (VERIFIER_DIR / "live-request" / "index.html").read_bytes(),
+                    "text/html; charset=utf-8",
+                    extra_headers={"X-Robots-Tag": "noindex, nofollow"},
+                    head_only=True,
+                )
+                return
             self._send(b"Not found", "text/plain; charset=utf-8", status=404, head_only=True)
 
         def do_GET(self) -> None:  # noqa: N802
@@ -592,6 +639,56 @@ def make_verifier_handler(
                     )
                     return
                 self._send(b'{"error":"not_found"}', "application/json; charset=utf-8", status=404)
+                return
+
+            # Serve shareable LiveProofRequestV1 landing page `/live-request/<32-hex>` + read-only JSON proxy
+            if path.startswith("/live-request/"):
+                if re.match(r"^/live-request/[0-9a-fA-F]{32}/?$", path):
+                    self._send(
+                        (VERIFIER_DIR / "live-request" / "index.html").read_bytes(),
+                        "text/html; charset=utf-8",
+                        extra_headers={"X-Robots-Tag": "noindex, nofollow"},
+                    )
+                    return
+                self._send(
+                    b"Not found",
+                    "text/plain; charset=utf-8",
+                    status=404,
+                    extra_headers={"X-Robots-Tag": "noindex, nofollow"},
+                )
+                return
+
+            if path.startswith("/api/live-requests/"):
+                m_lr = re.match(r"^/api/live-requests/([0-9a-fA-F]{32})$", path)
+                if not m_lr:
+                    self._send(
+                        b'{"error":"not_found"}',
+                        "application/json; charset=utf-8",
+                        status=404,
+                        extra_headers={"X-Robots-Tag": "noindex, nofollow"},
+                    )
+                    return
+                if not clean_backend:
+                    self._send(
+                        b'{"error":"backend_not_configured"}',
+                        "application/json; charset=utf-8",
+                        status=503,
+                        extra_headers={"X-Robots-Tag": "noindex, nofollow"},
+                    )
+                    return
+                cand = m_lr.group(1).lower()
+                code, body = self._fetch_from_upstream(
+                    clean_backend,
+                    f"/v1/live-requests/{cand}",
+                    forward_client_ip=True,
+                    timeout_seconds=5.0,
+                )
+                self._send(
+                    body,
+                    "application/json; charset=utf-8",
+                    status=code,
+                    extra_headers={"X-Robots-Tag": "noindex, nofollow"},
+                )
                 return
 
             # Serve shareable receipt links `/r/<32-hex-lookup_id>` directly with verifier UI

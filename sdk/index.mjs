@@ -30,3 +30,10 @@ export {
   extractPassportFromJpeg,
   extractPassportFromMp4,
 } from "../verifier/embedded_passport.js";
+
+export {
+  formatDeviceTrustLabel,
+  formatEvidenceSourceLabel,
+  formatTimestampLabel,
+  presentProofCamVerdict,
+} from "./js/verdict-presentation.mjs";

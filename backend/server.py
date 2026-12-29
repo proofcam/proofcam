@@ -70,7 +70,17 @@ from protocol.crypto_ref import (
 
 MAX_REQUEST_BYTES = 65536
 CHALLENGE_REQUEST_MAX_BYTES = 1024
+LIVE_REQUEST_MAX_BYTES = 2048
 CHALLENGE_TTL_SECONDS = 300
+LIVE_REQUEST_TTL_SECONDS = 300
+MAX_ACTIVE_LIVE_REQUESTS = 5000
+LIVE_REQUEST_ID_RE = re.compile(r"^[0-9a-f]{32}$")
+LIVE_PROOF_PROMPTS: dict[str, str] = {
+    "fresh_scene": "Take a fresh live photo right now",
+    "item_side": "Show the item from the side",
+    "item_detail": "Show a close-up detail of the item",
+    "workspace_view": "Show the scene from a fresh angle",
+}
 VALID_DEVICE_STATUSES = {"active", "retired", "lost", "suspended", "compromised", "revoked"}
 DOMAIN_RE = re.compile(r"^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 HANDLE_RE = re.compile(r"^@[A-Za-z0-9._-]{2,32}$")
@@ -448,6 +458,24 @@ class ProofCamStore:
                     PRIMARY KEY (provider, provider_subject_id),
                     FOREIGN KEY (creator_id_hex) REFERENCES creators(creator_id_hex)
                 );
+                CREATE TABLE IF NOT EXISTS live_proof_requests (
+                    request_id TEXT PRIMARY KEY,
+                    request_nonce_hex TEXT NOT NULL UNIQUE,
+                    media_kind TEXT NOT NULL,
+                    prompt_key TEXT NOT NULL,
+                    prompt_text TEXT NOT NULL,
+                    prompt_digest_hex TEXT NOT NULL,
+                    expected_handle TEXT,
+                    issued_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    expires_ts REAL NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    status_token_hash_hex TEXT NOT NULL,
+                    signed_request_cose BLOB NOT NULL,
+                    fulfilled_lookup_id_hex TEXT UNIQUE,
+                    fulfilled_at TEXT
+                );
+                CREATE INDEX IF NOT EXISTS idx_live_proof_requests_status_exp ON live_proof_requests(status, expires_ts);
                 CREATE TABLE IF NOT EXISTS social_onboarding_challenges (
                     challenge_id TEXT PRIMARY KEY,
                     provider TEXT NOT NULL,
@@ -4752,6 +4780,249 @@ class ProofCamStore:
         finally:
             con.close()
 
+    def create_live_proof_request(
+        self,
+        *,
+        media_kind: object = "photo",
+        prompt_key: object = "fresh_scene",
+        expected_handle: object = None,
+        now: float | None = None,
+    ) -> dict:
+        """Create a single-use, 5-minute, service-signed LiveProofRequestV1 challenge (Hardened H85.1)."""
+        if not isinstance(media_kind, str):
+            raise APIError("unsupported_media_kind", "media_kind must be a string ('photo')", status=400)
+        mk = media_kind.strip().lower()
+        if mk != "photo":
+            raise APIError("unsupported_media_kind", "Only media_kind='photo' is supported in LiveProofRequestV1", status=400)
+        if not isinstance(prompt_key, str):
+            raise APIError("invalid_prompt_key", "prompt_key must be a string", status=400)
+        pk = prompt_key.strip()
+        if pk not in LIVE_PROOF_PROMPTS:
+            raise APIError("invalid_prompt_key", "Prompt key is not in the curated LiveProofRequestV1 catalog", status=400)
+        prompt_text = LIVE_PROOF_PROMPTS[pk]
+
+        clean_expected: str | None = None
+        if expected_handle is not None:
+            if not isinstance(expected_handle, str):
+                raise APIError("invalid_expected_handle", "expected_handle must be a string or null", status=400)
+            raw_h = expected_handle.strip()
+            if raw_h:
+                cand = raw_h if raw_h.startswith("@") else f"@{raw_h}"
+                body = cand[1:]
+                if not HANDLE_RE.match(cand) or body in (".", "..") or ".." in body:
+                    raise APIError("invalid_expected_handle", "expected_handle must be a valid @handle (2-32 chars)", status=400)
+                clean_expected = cand
+
+        now_ts = time.time() if now is None else float(now)
+        issued_dt = datetime.fromtimestamp(now_ts, tz=timezone.utc)
+        expires_ts = now_ts + LIVE_REQUEST_TTL_SECONDS
+        expires_dt = datetime.fromtimestamp(expires_ts, tz=timezone.utc)
+        issued_iso = utc_iso(issued_dt)
+        expires_iso = utc_iso(expires_dt)
+
+        req_id_bytes = os.urandom(16)
+        req_id_hex = req_id_bytes.hex()
+        nonce_bytes = os.urandom(16)
+        nonce_hex = nonce_bytes.hex()
+        status_token = os.urandom(32).hex()
+        status_token_hash_hex = hashlib.sha256(status_token.encode("ascii")).hexdigest()
+        prompt_digest = hashlib.sha256(pk.encode("utf-8") + b"\x00" + prompt_text.encode("utf-8")).digest()
+
+        cbor_payload = {
+            "v": 1,
+            "type": "live_proof_request_v1",
+            "log_id": self.log_id,
+            "request_id": req_id_bytes,
+            "request_nonce": nonce_bytes,
+            "media_kind": mk,
+            "prompt_key": pk,
+            "prompt_text": prompt_text,
+            "prompt_digest_sha256": prompt_digest,
+            "expected_handle": clean_expected,
+            "issued_at": issued_iso,
+            "expires_at": expires_iso,
+            "service_signing_key_id": self.service_kid,
+        }
+
+        con = self._connect()
+        try:
+            # Check active capacity BEFORE running ECDSA P-256 signing or acquiring a write lock!
+            active_count = int(
+                con.execute(
+                    "SELECT COUNT(*) FROM live_proof_requests WHERE status = 'pending' AND expires_ts > ?",
+                    (now_ts,),
+                ).fetchone()[0]
+            )
+            if active_count >= MAX_ACTIVE_LIVE_REQUESTS:
+                raise APIError(
+                    "live_requests_capacity",
+                    "Too many active live proof requests right now; retry shortly",
+                    status=503,
+                    retryable=True,
+                )
+
+            signed_cose = cose_sign1_es256(cbor_canonical(cbor_payload), self.service_priv, self.service_kid)
+
+            con.execute("BEGIN IMMEDIATE")
+            active_locked = int(
+                con.execute(
+                    "SELECT COUNT(*) FROM live_proof_requests WHERE status = 'pending' AND expires_ts > ?",
+                    (now_ts,),
+                ).fetchone()[0]
+            )
+            if active_locked >= MAX_ACTIVE_LIVE_REQUESTS:
+                con.rollback()
+                raise APIError(
+                    "live_requests_capacity",
+                    "Too many active live proof requests right now; retry shortly",
+                    status=503,
+                    retryable=True,
+                )
+            con.execute(
+                """
+                INSERT INTO live_proof_requests (
+                    request_id, request_nonce_hex, media_kind, prompt_key, prompt_text,
+                    prompt_digest_hex, expected_handle, issued_at, expires_at, expires_ts,
+                    status, status_token_hash_hex, signed_request_cose
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+                """,
+                (
+                    req_id_hex,
+                    nonce_hex,
+                    mk,
+                    pk,
+                    prompt_text,
+                    prompt_digest.hex(),
+                    clean_expected,
+                    issued_iso,
+                    expires_iso,
+                    expires_ts,
+                    status_token_hash_hex,
+                    signed_cose,
+                ),
+            )
+            con.commit()
+        except APIError:
+            raise
+        except Exception:
+            if con.in_transaction:
+                con.rollback()
+            raise
+        finally:
+            con.close()
+
+        return {
+            "v": 1,
+            "request_id": req_id_hex,
+            "media_kind": mk,
+            "prompt_key": pk,
+            "prompt_text": prompt_text,
+            "expected_handle": clean_expected,
+            "issued_at": issued_iso,
+            "expires_at": expires_iso,
+            "status": "pending",
+            "signed_request_cose_hex": signed_cose.hex(),
+            "status_token": status_token,
+        }
+
+    def get_live_proof_request(
+        self,
+        request_id_hex: str,
+        *,
+        status_token: str | None = None,
+        now: float | None = None,
+    ) -> dict | None:
+        """Fetch safe public challenge fields for a LiveProofRequestV1 (never leaks requester-only secrets)."""
+        rid = str(request_id_hex or "").strip().lower()
+        if not LIVE_REQUEST_ID_RE.match(rid):
+            return None
+        now_ts = time.time() if now is None else float(now)
+        con = self._connect()
+        try:
+            row = con.execute(
+                """
+                SELECT request_id, media_kind, prompt_key, prompt_text, expected_handle,
+                       issued_at, expires_at, expires_ts, status, status_token_hash_hex,
+                       signed_request_cose, fulfilled_at
+                FROM live_proof_requests
+                WHERE request_id = ?
+                """,
+                (rid,),
+            ).fetchone()
+            if row is None:
+                return None
+            eff_status = row["status"]
+            if eff_status == "pending" and now_ts >= float(row["expires_ts"]):
+                eff_status = "expired"
+            out = {
+                "v": 1,
+                "request_id": row["request_id"],
+                "media_kind": row["media_kind"],
+                "prompt_key": row["prompt_key"],
+                "prompt_text": row["prompt_text"],
+                "expected_handle": row["expected_handle"],
+                "issued_at": row["issued_at"],
+                "expires_at": row["expires_at"],
+                "status": eff_status,
+                "signed_request_cose_hex": bytes(row["signed_request_cose"]).hex(),
+            }
+            if status_token and isinstance(status_token, str):
+                tok = status_token.strip().lower()
+                if re.match(r"^[0-9a-f]{64}$", tok):
+                    cand_hash = hashlib.sha256(tok.encode("ascii")).hexdigest()
+                    if hmac.compare_digest(cand_hash, str(row["status_token_hash_hex"])) and eff_status == "fulfilled":
+                        out["fulfilled_at"] = row["fulfilled_at"]
+            return out
+        finally:
+            con.close()
+
+    def consume_live_proof_request(
+        self,
+        request_id_hex: str,
+        *,
+        lookup_id_hex: str,
+        now: float | None = None,
+    ) -> dict:
+        """Atomically mark a pending, unexpired LiveProofRequestV1 as fulfilled exactly once."""
+        rid = str(request_id_hex or "").strip().lower()
+        lid = str(lookup_id_hex or "").strip().lower()
+        if not LIVE_REQUEST_ID_RE.match(rid) or not LIVE_REQUEST_ID_RE.match(lid):
+            raise APIError("invalid_request_id", "Invalid live proof request or lookup ID", status=400)
+        now_ts = time.time() if now is None else float(now)
+        fulfilled_iso = utc_iso(datetime.fromtimestamp(now_ts, tz=timezone.utc))
+        con = self._connect()
+        try:
+            con.execute("BEGIN IMMEDIATE")
+            cur = con.execute(
+                """
+                UPDATE live_proof_requests
+                SET status = 'fulfilled', fulfilled_lookup_id_hex = ?, fulfilled_at = ?
+                WHERE request_id = ? AND status = 'pending' AND expires_ts > ?
+                """,
+                (lid, fulfilled_iso, rid, now_ts),
+            )
+            if cur.rowcount != 1:
+                row = con.execute(
+                    "SELECT status, expires_ts FROM live_proof_requests WHERE request_id = ?",
+                    (rid,),
+                ).fetchone()
+                con.rollback()
+                if row is None:
+                    raise APIError("live_request_not_found", "Live proof request not found", status=404)
+                if row["status"] == "fulfilled":
+                    raise APIError("live_request_already_fulfilled", "Live proof request was already used", status=409)
+                raise APIError("live_request_expired", "Live proof request has expired", status=410)
+            con.commit()
+            return {"request_id": rid, "status": "fulfilled", "fulfilled_at": fulfilled_iso}
+        except APIError:
+            raise
+        except Exception:
+            if con.in_transaction:
+                con.rollback()
+            raise
+        finally:
+            con.close()
+
     def cleanup_expired_challenges(self, now: float | None = None) -> int:
         """Delete expired ephemeral challenges, sessions, and unused invites so SQLite stays bounded."""
         cutoff = time.time() if now is None else float(now)
@@ -4771,6 +5042,7 @@ class ProofCamStore:
                 ("DELETE FROM studio_login_sessions WHERE expires_at < ?", (cutoff,)),
                 ("DELETE FROM studio_sessions WHERE expires_at < ? OR (revoked = 1 AND expires_at < ?)", (cutoff, stale_cutoff)),
                 ("DELETE FROM creator_invites WHERE expires_at < ? AND consumed = 1", (stale_cutoff,)),
+                ("DELETE FROM live_proof_requests WHERE (status = 'pending' AND expires_ts < ?) OR expires_ts < ?", (cutoff - 3600.0, stale_cutoff)),
             ]:
                 c2 = con.execute(sql, params)
                 deleted += int(c2.rowcount or 0)
@@ -4804,6 +5076,8 @@ class SlidingWindowRateLimiter:
             "studio_login": (20, 60.0),
             "studio_poll": (180, 60.0),
             "public_profile": (120, 60.0),
+            "live_requests_post": (10, 60.0),
+            "live_requests_get": (120, 60.0),
         }
         self._max_clients_per_bucket = max(16, int(max_clients))
         self._salt = os.urandom(16)
@@ -5189,6 +5463,22 @@ def make_handler(
                     return
                 res = store.get_key_status(path.split("/")[-1])
                 return self._json(res, 200) if res else self._json({"error": "not_found"}, 404)
+            if path.startswith("/v1/live-requests/"):
+                if not self._check_rate_limit("live_requests_get"):
+                    return
+                m_lr = re.match(r"^/v1/live-requests/([0-9a-fA-F]{32})$", path)
+                if not m_lr:
+                    return self._json({"error": "not_found"}, 404, extra_headers={"X-Robots-Tag": "noindex, nofollow"})
+                req_id = m_lr.group(1).lower()
+                status_tok = (self.headers.get("X-ProofCam-Status-Token") or "").strip() or None
+                res = store.get_live_proof_request(req_id, status_token=status_tok)
+                if res is None:
+                    return self._json({"error": "not_found"}, 404, extra_headers={"X-Robots-Tag": "noindex, nofollow"})
+                return self._json(
+                    res,
+                    200,
+                    extra_headers={"X-Robots-Tag": "noindex, nofollow", "Vary": "X-ProofCam-Status-Token"},
+                )
             self._json({"error": "not_found"}, 404)
 
         def do_POST(self) -> None:  # noqa: N802
@@ -5196,12 +5486,32 @@ def make_handler(
             try:
                 if path == "/v1/challenges" and not self._check_rate_limit("challenges", close_on_reject=True):
                     return
+                if path == "/v1/live-requests":
+                    if not self._check_rate_limit("live_requests_post", close_on_reject=True):
+                        return
+                    ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+                    if ctype != "application/json":
+                        return self._json({"error": {"code": "json_content_type_required", "retryable": False, "message": "Content-Type: application/json required"}}, 415)
+                    sfs = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+                    if sfs and sfs not in ("same-origin", "none"):
+                        return self._json({"error": {"code": "cross_site_forbidden", "retryable": False, "message": "Cross-site request forbidden"}}, 403)
                 if path == "/v1/devices/attest-enroll" and not self._check_rate_limit("attest_enroll", close_on_reject=True):
                     return
                 if path == "/v1/receipts" and not self._check_rate_limit("receipts_post", close_on_reject=True):
                     return
-                limit = CHALLENGE_REQUEST_MAX_BYTES if path == "/v1/challenges" else MAX_REQUEST_BYTES
+                limit = (
+                    CHALLENGE_REQUEST_MAX_BYTES
+                    if path == "/v1/challenges"
+                    else (LIVE_REQUEST_MAX_BYTES if path == "/v1/live-requests" else MAX_REQUEST_BYTES)
+                )
                 body = self._read_json(max_bytes=limit)
+                if path == "/v1/live-requests":
+                    res = store.create_live_proof_request(
+                        media_kind=body.get("media_kind", "photo"),
+                        prompt_key=body.get("prompt_key", ""),
+                        expected_handle=body.get("expected_handle"),
+                    )
+                    return self._json(res, 201, extra_headers={"X-Robots-Tag": "noindex, nofollow"})
                 if path == "/v1/studio/login/start":
                     if not self._check_rate_limit("studio_login", close_on_reject=True):
                         return
