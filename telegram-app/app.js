@@ -1264,6 +1264,8 @@ async function bootMiniApp() {
     setMode("proofile");
     $("proofileHandleInput").value = startIntent.handle;
     lookupProofile(startIntent.handle);
+  } else if (startIntent.kind === "tab_proofile") {
+    setMode("proofile");
   } else if (startIntent.kind === "expected") {
     setExpectedHandle(startIntent.handle);
   } else if (startIntent.kind === "live_request") {

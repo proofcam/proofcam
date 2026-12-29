@@ -16,8 +16,18 @@
 
 const SAFE_HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const START_PROFILE_RE = /^p_([A-Za-z0-9._-]{2,32})$/;
+const START_PROFILE_B64_RE = /^pb64_([A-Za-z0-9_-]{3,48})$/;
 const START_REQUEST_RE = /^req_([0-9a-fA-F]{32})$/;
 const HANDLE_BODY_RE = /^[A-Za-z0-9._-]{2,32}$/;
+
+function decodeBase64UrlAscii(b64u) {
+  try {
+    const padded = b64u.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (b64u.length % 4)) % 4);
+    return atob(padded);
+  } catch {
+    return "";
+  }
+}
 
 const TELEGRAM_WEB_ORIGINS = Object.freeze(
   new Set([
@@ -176,9 +186,18 @@ export function parseStartIntent() {
     const clean = rawStart.trim();
     const pm = clean.match(START_PROFILE_RE);
     if (pm && isValidHandleBody(pm[1])) return { kind: "profile", handle: `@${pm[1]}` };
+    const pbm = clean.match(START_PROFILE_B64_RE);
+    if (pbm) {
+      const dec = decodeBase64UrlAscii(pbm[1]);
+      if (isValidHandleBody(dec)) return { kind: "profile", handle: `@${dec}` };
+    }
     const rm = clean.match(START_REQUEST_RE);
     if (rm) return { kind: "live_request", requestId: rm[1].toLowerCase() };
+    if (clean === "tab_proofile") return { kind: "tab_proofile" };
   }
+
+  const rawTab = (params.get("tab") || "").trim().toLowerCase();
+  if (rawTab === "proofile") return { kind: "tab_proofile" };
 
   const rawProfile = params.get("profile");
   if (rawProfile) {

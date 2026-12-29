@@ -227,6 +227,14 @@ async function init() {
         }
       });
     }
+    const openTgBtn = document.getElementById("openTelegramProofileBtn");
+    if (openTgBtn) {
+      const bare = canonicalHandle.replace(/^@/, "");
+      const startParam = bare.includes(".")
+        ? `pb64_${btoa(bare).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`
+        : `p_${bare}`;
+      openTgBtn.href = `https://t.me/proofcamverifybot/verify?startapp=${encodeURIComponent(startParam)}`;
+    }
     if (toggleProfileQrBtn && profileQrPanel) {
       let qrDrawn = false;
       toggleProfileQrBtn.addEventListener("click", () => {

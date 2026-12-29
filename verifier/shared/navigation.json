@@ -30,6 +30,7 @@
         { "label": "Verify", "href": "/" },
         { "label": "Try the demo", "href": "/demo/" },
         { "label": "Offline App", "href": "/offline/" },
+        { "label": "Telegram Mini App ↗", "href": "https://t.me/proofcamverifybot/verify" },
         { "label": "How it works", "href": "/how-it-works/" }
       ]
     },
