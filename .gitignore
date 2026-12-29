@@ -1,4 +1,5 @@
 .venv/
+browser-extension/dist/
 __pycache__/
 *.pyc
 .DS_Store

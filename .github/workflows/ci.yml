@@ -28,8 +28,9 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements-dev.txt
 
-      - name: Run Node.js L1 SDK, Policy, Passport & Treasury Suites
+      - name: Run Node.js L1 SDK, Policy, Passport, Extension & Treasury Suites
         run: |
+          python3 browser-extension/build_extension.py --no-zip
           node sdk/test_policy_parity.mjs
           node sdk/test_sdk.mjs
           node protocol/verify_vectors_webcrypto.mjs
@@ -37,6 +38,7 @@ jobs:
           node protocol/test_passport_v1_interop.mjs
           node protocol/test_embedded_passport_v1.mjs
           node verifier/test_h80_open_source_treasury.mjs
+          node browser-extension/test_acquisition_security.mjs
 
       - name: Run Python Protocol, Backend, Merkle/OTS & Node Suites
         env:
